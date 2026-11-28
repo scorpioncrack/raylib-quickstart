@@ -1,205 +1,136 @@
-// ======================================================================
-//  sonido.h  -  Música y efectos con raylib (header-only, C++17)
-// ======================================================================
-//
-//  CÓMO USARLO (solo necesitas esto):
-//
-//  1) En el main:
-//        sonido_iniciar();       // después de InitWindow (carga todo el catálogo)
-//        sonido_actualizar();    // UNA vez por frame, dentro del while
-//        sonido_cerrar();        // antes de CloseWindow
-//
-//  2) En cualquier parte del juego, usa el NOMBRE que le pusiste en el catálogo:
-//        musica_tocar("castillo");     // cambia a esa música (en loop)
-//        musica_parar();               // silencio
-//        musica_pausar();  musica_reanudar();
-//        musica_volumen(0.5f);         // 0.0 a 1.0
-//        sonido_tocar("salto");        // efecto de una sola vez
-//        sonido_volumen(1.0f);         // 0.0 a 1.0
-//
-//  Notas:
-//   - Si pides la misma música que ya suena, no se reinicia (puedes llamarla
-//     cada frame sin problema). Para reiniciarla: musica_parar() y luego tocar.
-//   - También puedes pasar la ruta del archivo directo: sonido_tocar("sfx/x.wav")
-//   - Si un archivo no existe, el juego NO truena: sale un aviso en la consola.
-//   - Formatos: .ogg .mp3 .wav .flac
-//
-// ======================================================================
 #pragma once
-
 #include "raylib.h"
-#include <string>
-#include <unordered_map>
 
-enum TipoSonido { MUSICA, EFECTO };
+// volumen general (0.0 a 1.0): sube o baja TODA la música / TODOS los efectos
+#define VOL_MUSICA 0.5F
+#define VOL_SONIDOS 1.0F
 
-struct EntradaSonido {
-    const char *nombre;        // el nombre corto que usarás en el juego
-    const char *archivo;       // ruta dentro de tu carpeta resources
-    TipoSonido  tipo;          // MUSICA o EFECTO
-    float       volumen = 1.0f;  // (opcional) volumen propio, 0.0 a 1.0
-    bool        bucle   = true;  // (opcional) solo música: false = suena una vez
-};
-
-// ======================================================================
-//  CATÁLOGO  -  ESTO ES LO ÚNICO QUE NECESITAS EDITAR
-//  Para agregar un sonido: copia una línea, cambia nombre y archivo.
-//  Para quitarlo: borra la línea. Para cambiar el archivo: cambia la ruta.
-// ======================================================================
-inline const EntradaSonido CATALOGO[] = {
-    //  nombre        archivo                    tipo      volumen  bucle
-    // ---- MÚSICA ----
-    { "menu",        "musica/menu.ogg",         MUSICA },
-    { "cueva",       "musica/cueva.ogg",        MUSICA },
-    { "castillo",    "musica/castillo.ogg",     MUSICA },
-    { "tienda",      "musica/tienda.ogg",       MUSICA, 0.6f },
-    { "game_over",   "musica/game_over.ogg",    MUSICA, 1.0f, false },  // suena una vez
-
-    // ---- EFECTOS ----
-    { "salto",       "sfx/salto.wav",           EFECTO },
-    { "espada",      "sfx/espada.wav",          EFECTO },
-    { "moneda",      "sfx/moneda.wav",          EFECTO, 0.8f },
-    { "dano",        "sfx/dano.wav",            EFECTO },
-    { "muerte",      "sfx/muerte.wav",          EFECTO },
-};
-
-// ======================================================================
-//  INTERNO (no hace falta tocar nada de aquí para abajo)
-// ======================================================================
-namespace snd {
-
-struct Item {
-    TipoSonido tipo = MUSICA;
-    float volumen = 1.0f;
-    bool  bucle = true;
-    Music m{};
-    Sound s{};
-    bool  ok = false;
-};
-
-inline std::unordered_map<std::string, Item> items;
-inline Item       *actual = nullptr;
-inline std::string nombreActual;
-inline float       volMusica  = 0.5f;
-inline float       volSonidos = 1.0f;
-inline bool        listo = false;
-
-inline Item *cargar(const std::string &nombre, const std::string &archivo,
-                    TipoSonido tipo, float vol, bool bucle)
+typedef struct Sonido
 {
-    Item &it = items[nombre];
-    it.tipo = tipo; it.volumen = vol; it.bucle = bucle;
+    const char *nombre;  // nombre corto que usas en el juego
+    const char *archivo; // ruta dentro de resources
+    int esMusica;        // 1 = música, 0 = efecto
+    float volumen;       // volumen propio de ese sonido (se multiplica por el general)
+    int bucle;           // solo música: 1 = en loop, 0 = suena una vez
+    Music musica;
+    Sound efecto;
+    int cargado; // 1 si el archivo existía y se cargó
+} _sonido;
 
-    if (tipo == MUSICA) {
-        it.m  = LoadMusicStream(archivo.c_str());
-        it.ok = it.m.frameCount > 0;
-        if (it.ok) { it.m.looping = bucle; SetMusicVolume(it.m, vol * volMusica); }
-    } else {
-        it.s  = LoadSound(archivo.c_str());
-        it.ok = it.s.frameCount > 0;
+// ====================== CATALOGO ======================
+// Para agregar un sonido: copia una línea y cambia nombre y archivo.
+// Los volúmenes ya están balanceados según lo que suena cada audio.
+Sonido catalogo[] = {
+    // nombre       archivo                   esMusica volumen bucle
+    {"menu",        "musica/menu.mp3",        1, 1.0F, 1, {}, {}, 0},
+    {"cueva",       "musica/cueva.mp3",       1, 0.5F, 1, {}, {}, 0}, // suena más fuerte que menu, por eso 0.5
+    {"saltar",      "sfx/saltar.wav",         0, 0.5F, 0, {}, {}, 0}, // se repite mucho: bajito
+    {"espada",      "sfx/espada.wav",         0, 0.9F, 0, {}, {}, 0},
+    {"lanza",       "sfx/lanza.wav",          0, 0.9F, 0, {}, {}, 0},
+    {"perder",      "sfx/perder.wav",         0, 0.8F, 0, {}, {}, 0},
+    {"seleccion",   "sfx/seleccion.wav",      0, 0.7F, 0, {}, {}, 0}};
+int numSonidos = sizeof(catalogo) / sizeof(catalogo[0]);
+int musicaActual = -1; // índice de la música que suena, -1 = ninguna
+
+// ====================== FUNCIONES ======================
+
+int sonido_buscar(const char *nombre)
+{
+    for (int i = 0; i < numSonidos; i++)
+    {
+        if (TextIsEqual(catalogo[i].nombre, nombre))
+            return i;
     }
-    if (!it.ok)
-        TraceLog(LOG_WARNING, "SONIDO: no se pudo cargar '%s' (archivo: %s)",
-                 nombre.c_str(), archivo.c_str());
-    return &it;
+    return -1;
 }
 
-// Busca por nombre del catálogo; si no está, lo toma como ruta de archivo.
-inline Item *buscar(const std::string &nombre, TipoSonido tipo)
+// después de InitWindow y SearchAndSetResourceDir
+void sonido_iniciar()
 {
-    auto f = items.find(nombre);
-    Item *it = (f != items.end()) ? &f->second
-                                  : cargar(nombre, nombre, tipo, 1.0f, tipo == MUSICA);
-    if (it->tipo != tipo) {
-        TraceLog(LOG_WARNING, "SONIDO: '%s' es %s, no %s", nombre.c_str(),
-                 it->tipo == MUSICA ? "MUSICA" : "EFECTO",
-                 tipo == MUSICA ? "MUSICA" : "EFECTO");
-        return nullptr;
-    }
-    return it->ok ? it : nullptr;
-}
-
-} // namespace snd
-
-// ======================================================================
-//  FUNCIONES
-// ======================================================================
-
-inline void sonido_iniciar()
-{
-    if (snd::listo) return;
     InitAudioDevice();
-    snd::listo = true;
-    for (const EntradaSonido &e : CATALOGO)       // precarga todo el catálogo
-        snd::cargar(e.nombre, e.archivo, e.tipo, e.volumen, e.bucle);
-}
+    if (IsAudioDeviceReady() == false)
+        return;
 
-// Una vez por frame: mantiene la música avanzando
-inline void sonido_actualizar()
-{
-    if (snd::actual) UpdateMusicStream(snd::actual->m);
-}
-
-inline void sonido_cerrar()
-{
-    if (!snd::listo) return;
-    if (snd::actual) StopMusicStream(snd::actual->m);
-    for (auto &p : snd::items) {
-        if (!p.second.ok) continue;
-        if (p.second.tipo == MUSICA) UnloadMusicStream(p.second.m);
-        else                         UnloadSound(p.second.s);
+    for (int i = 0; i < numSonidos; i++)
+    {
+        if (FileExists(catalogo[i].archivo))
+        {
+            if (catalogo[i].esMusica == 1)
+            {
+                catalogo[i].musica = LoadMusicStream(catalogo[i].archivo);
+                catalogo[i].musica.looping = (catalogo[i].bucle == 1);
+                SetMusicVolume(catalogo[i].musica, catalogo[i].volumen * VOL_MUSICA);
+            }
+            else
+            {
+                catalogo[i].efecto = LoadSound(catalogo[i].archivo);
+                SetSoundVolume(catalogo[i].efecto, catalogo[i].volumen * VOL_SONIDOS);
+            }
+            catalogo[i].cargado = 1;
+        }
+        else
+            TraceLog(LOG_WARNING, "SONIDO: no existe %s (se ignora)", catalogo[i].archivo);
     }
-    snd::items.clear();
-    snd::actual = nullptr;
-    snd::nombreActual.clear();
+}
+
+// una vez por frame, dentro del while
+void sonido_actualizar()
+{
+    if (musicaActual >= 0)
+        UpdateMusicStream(catalogo[musicaActual].musica);
+}
+
+// antes de CloseWindow
+void sonido_cerrar()
+{
+    for (int i = 0; i < numSonidos; i++)
+    {
+        if (catalogo[i].cargado == 1)
+        {
+            if (catalogo[i].esMusica == 1)
+                UnloadMusicStream(catalogo[i].musica);
+            else
+                UnloadSound(catalogo[i].efecto);
+        }
+    }
     CloseAudioDevice();
-    snd::listo = false;
 }
 
-// ---------------------------- MÚSICA ----------------------------------
-
-// Toca la música. Si ya suena esa, no hace nada. Si sonaba otra, la cambia.
-inline void musica_tocar(const char *nombre)
+// Toca la música. Si ya suena esa, no hace nada (se puede llamar cada frame)
+void musica_tocar(const char *nombre)
 {
-    if (!snd::listo || snd::nombreActual == nombre) return;
-    snd::Item *it = snd::buscar(nombre, MUSICA);
-    if (!it) return;
-    if (snd::actual) StopMusicStream(snd::actual->m);
-    snd::actual = it;
-    snd::nombreActual = nombre;
-    PlayMusicStream(it->m);
+    int i = sonido_buscar(nombre);
+    if (i < 0)
+        return;
+    if (i == musicaActual)
+        return;
+    if (catalogo[i].cargado == 0)
+        return;
+    if (catalogo[i].esMusica == 0)
+        return;
+
+    if (musicaActual >= 0)
+        StopMusicStream(catalogo[musicaActual].musica);
+    musicaActual = i;
+    PlayMusicStream(catalogo[i].musica);
 }
 
-inline void musica_parar()
+void musica_parar()
 {
-    if (snd::actual) StopMusicStream(snd::actual->m);
-    snd::actual = nullptr;
-    snd::nombreActual.clear();
+    if (musicaActual >= 0)
+        StopMusicStream(catalogo[musicaActual].musica);
+    musicaActual = -1;
 }
 
-inline void musica_pausar()   { if (snd::actual) PauseMusicStream(snd::actual->m); }
-inline void musica_reanudar() { if (snd::actual) ResumeMusicStream(snd::actual->m); }
-
-// 0.0 a 1.0 (por defecto 0.5)
-inline void musica_volumen(float v)
+// Toca un efecto una vez
+void sonido_tocar(const char *nombre)
 {
-    snd::volMusica = v;
-    for (auto &p : snd::items)
-        if (p.second.ok && p.second.tipo == MUSICA)
-            SetMusicVolume(p.second.m, p.second.volumen * v);
+    int i = sonido_buscar(nombre);
+    if (i < 0)
+        return;
+    if (catalogo[i].cargado == 0)
+        return;
+    if (catalogo[i].esMusica == 1)
+        return;
+    PlaySound(catalogo[i].efecto);
 }
-
-// --------------------------- EFECTOS ----------------------------------
-
-// Toca el efecto una vez (si ya sonaba, lo reinicia)
-inline void sonido_tocar(const char *nombre)
-{
-    if (!snd::listo) return;
-    snd::Item *it = snd::buscar(nombre, EFECTO);
-    if (!it) return;
-    SetSoundVolume(it->s, it->volumen * snd::volSonidos);
-    PlaySound(it->s);
-}
-
-// 0.0 a 1.0 (por defecto 1.0)
-inline void sonido_volumen(float v) { snd::volSonidos = v; }

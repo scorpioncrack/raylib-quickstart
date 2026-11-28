@@ -78,6 +78,7 @@ void act_jug(Player *entidad)
             {
                 entidad->saltar = 0;
                 entidad->velY = -SALTO;
+                sonido_tocar("saltar");              // NUEVO
             }
         }
     }
@@ -138,6 +139,7 @@ void act_jug(Player *entidad)
                 entidad->sangre -= 1.0F;
                 lanzaDuracion = LANZA_DURACION;
                 lanzaDir = entidad->dir;
+                sonido_tocar("lanza");               
 
                 if (lanzaDir == 1)
                     lanza.rango.x = entidad->pos.x + entidad->rec.width;
@@ -196,6 +198,7 @@ void act_jug(Player *entidad)
             ataque(entidad);
             timer = 0.0F;
             espadaVisible = 0.15F;
+            sonido_tocar("espada");                  // NUEVO
         }
     }
 
@@ -435,7 +438,10 @@ void enemigo_ataque(Player &jugador)
                     jugador.vida -= atacante->ataque.dano;
                     jugador.invul = IFRAME;
                     if (jugador.vida <= 0)
+                    {
                         jugador.estado = 0;
+                        sonido_tocar("perder");      
+                    }
                     golpeado = true;
                 }
             }

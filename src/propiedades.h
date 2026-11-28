@@ -1,5 +1,6 @@
 #pragma once
 #include "raylib.h"
+#include "sonido.h"
 #include "resource_dir.h"
 #define X 510
 #define Y 400

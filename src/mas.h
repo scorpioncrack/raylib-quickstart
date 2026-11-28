@@ -70,10 +70,16 @@ static void tienda_actualizar(Player *j, int pantalla)
         return;
     }
 
-    if (IsKeyPressed(KEY_DOWN))
+       if (IsKeyPressed(KEY_DOWN))
+    {
         tiendaSel = (tiendaSel + 1) % NUM_HAB;
+        sonido_tocar("seleccion");                   // NUEVO
+    }
     if (IsKeyPressed(KEY_UP))
+    {
         tiendaSel = (tiendaSel + NUM_HAB - 1) % NUM_HAB;
+        sonido_tocar("seleccion");                   // NUEVO
+    }
 
     if (IsKeyPressed(KEY_ENTER))
     {
@@ -82,6 +88,7 @@ static void tienda_actualizar(Player *j, int pantalla)
         {
             j->monedas -= h->precio;
             h->comprada = true;
+            sonido_tocar("seleccion");               // NUEVO
         }
     }
 

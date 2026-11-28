@@ -45,7 +45,16 @@ int main()
         sonido_actualizar();
 
         // música según la pantalla (si ya suena esa, no se reinicia)
-        musica_tocar(estado == ESTADO_JUEGO ? "castillo" : "menu");
+                // música según la pantalla (si ya suena esa, no se reinicia)
+        if (estado == ESTADO_JUEGO)
+        {
+            if (jugador1.vida > 0)
+                musica_tocar("cueva");
+            else
+                musica_parar();
+        }
+        else
+            musica_tocar("menu");
 
         switch (estado)
         {

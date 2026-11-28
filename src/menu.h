@@ -28,14 +28,20 @@ void texto_centrado(const char *texto, int y, int tam, Color color)
 
 void menu_actualizar()
 {
-    if (IsKeyPressed(KEY_DOWN) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN))
+        if (IsKeyPressed(KEY_DOWN) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN))
+    {
         menuSel = (menuSel + 1) % NUM_OPC;
+        sonido_tocar("seleccion");                   // NUEVO
+    }
 
     if (IsKeyPressed(KEY_UP) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP))
-        menuSel = (menuSel + NUM_OPC - 1) % NUM_OPC;
-
-    if (IsKeyPressed(KEY_ENTER) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN))
     {
+        menuSel = (menuSel + NUM_OPC - 1) % NUM_OPC;
+        sonido_tocar("seleccion");                   // NUEVO
+    }
+ if (IsKeyPressed(KEY_ENTER) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN))
+    {
+        sonido_tocar("seleccion");
         if (menuSel == OPC_JUGAR)
         {
             estado = ESTADO_JUEGO;
