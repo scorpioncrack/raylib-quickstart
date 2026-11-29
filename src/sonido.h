@@ -28,7 +28,9 @@ Sonido catalogo[] = {
     {"espada",      "sfx/espada.wav",         0, 0.9F, 0, {}, {}, 0},
     {"lanza",       "sfx/lanza.wav",          0, 0.9F, 0, {}, {}, 0},
     {"perder",      "sfx/perder.wav",         0, 0.8F, 0, {}, {}, 0},
-    {"seleccion",   "sfx/seleccion.wav",      0, 0.7F, 0, {}, {}, 0}};
+    {"seleccion",   "sfx/seleccion.wav",      0, 0.7F, 0, {}, {}, 0},
+    {"golpe",       "sfx/golpe.wav",          0, 0.9F, 0, {}, {}, 0}, // le pegas a un enemigo
+    {"dano",        "sfx/dano.wav",           0, 0.6F, 0, {}, {}, 0}}; // te pegan a ti (el original era más fuerte)
 int numSonidos = sizeof(catalogo) / sizeof(catalogo[0]);
 int musicaActual = -1; // índice de la música que suena, -1 = ninguna
 

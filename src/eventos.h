@@ -344,6 +344,7 @@ void lanza_sangre()
             if (CheckCollisionRecs(lanza.rango, enemigo->base.rec))
             {
                 enemigo->base.vida -= (int)roundf(lanza.dano * danoExtra);
+                sonido_tocar("golpe");                       
                 if (enemigo->base.vida <= 0)
                 {
                     enemigo->estado = 0;
@@ -391,7 +392,7 @@ void impacto(Player *jugador, Enemigo *enemigo)
                 break;
             }
 
-            // cada golpe de espada recarga sangre
+           
             if (jugador1.sangre + 0.3F <= SANGRE_MAX)
             {
                 jugador1.sangre += 0.3F;
@@ -402,10 +403,11 @@ void impacto(Player *jugador, Enemigo *enemigo)
             }
 
             enemigo->base.vida -= (int)roundf(danio * danoExtra);
+            sonido_tocar("golpe");                           
             if (enemigo->base.vida <= 0)
             {
                 enemigo->estado = 0;
-                jugador1.monedas += 5; // monedas al matar un enemigo
+                jugador1.monedas += 5;
             }
         }
     }
@@ -440,8 +442,10 @@ void enemigo_ataque(Player &jugador)
                     if (jugador.vida <= 0)
                     {
                         jugador.estado = 0;
-                        sonido_tocar("perder");      
+                        sonido_tocar("perder");
                     }
+                    else
+                        sonido_tocar("dano");                
                     golpeado = true;
                 }
             }
