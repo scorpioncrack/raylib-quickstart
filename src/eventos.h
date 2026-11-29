@@ -322,10 +322,10 @@ void dash(Player *entidad)
 
 void lanza_sangre()
 {
-    // avanzar en la direccion fijada al lanzar
+    
     lanza.rango.x += lanzaDir * VEL_LANZA;
 
-    // chocar con paredes/plataformas
+    
     for (int i = 0; i < numObjetos; i++)
     {
         if (escenario[i].blocking && CheckCollisionRecs(lanza.rango, escenario[i].rect))
@@ -335,7 +335,7 @@ void lanza_sangre()
         }
     }
 
-    // chocar con enemigos
+    
     for (int i = 0; i < numEnemigos; i++)
     {
         Enemigo *enemigo = &lista_enemigos[i];

@@ -44,8 +44,6 @@ int main()
         // ---------- ACTUALIZAR ----------
         sonido_actualizar();
 
-        // música según la pantalla (si ya suena esa, no se reinicia)
-                // música según la pantalla (si ya suena esa, no se reinicia)
         if (estado == ESTADO_JUEGO)
         {
             if (jugador1.vida > 0)
@@ -114,7 +112,7 @@ int main()
 
             corazones_vida(&jugador1);
 
-           plataformas_correr();//yoalvaro
+           plataformas_correr();
 
             tienda_dibujar_icono(&jugador1, fondo_inicial);
 
