@@ -1,6 +1,7 @@
 #include "eventos.h"
 #include "visuales.h"
 #include "plataf.h"
+#include "enemigos.h"
 #include "menu.h"
 #include "sonido.h"
 
@@ -24,7 +25,6 @@ int main()
     areas[0].rect = {0.0F, 0.0F, 10.0F, (float)LARGO_pantalla};
     areas[1].rect = {(float)(ANCHO_PANTALLA - 10), 0.0F, 10.0F, (float)LARGO_pantalla};
 
-
     SetTextureFilter(jugador_text, TEXTURE_FILTER_BILINEAR);
     SetTextureFilter(murc_text, TEXTURE_FILTER_BILINEAR);
     SetTargetFPS(60);
@@ -45,7 +45,7 @@ int main()
         sonido_actualizar();
 
         // música según la pantalla (si ya suena esa, no se reinicia)
-                // música según la pantalla (si ya suena esa, no se reinicia)
+        // música según la pantalla (si ya suena esa, no se reinicia)
         if (estado == ESTADO_JUEGO)
         {
             if (jugador1.vida > 0)
@@ -85,7 +85,6 @@ int main()
                     pantallas(&jugador1);
                     actualizar_animacion(&jugador1);
                     anim_murc();
-
                 }
             }
             break;
@@ -114,7 +113,7 @@ int main()
 
             corazones_vida(&jugador1);
 
-           plataformas_correr();//yoalvaro
+            plataformas_correr(&jugador1); // yoalvaro
 
             tienda_dibujar_icono(&jugador1, fondo_inicial);
 
@@ -130,11 +129,7 @@ int main()
             else
                 dibujar_jugador(jugador_text, &jugador1, tinte);
 
-            for (int i = 0; i < numEnemigos; i++)
-            {
-                if (lista_enemigos[i].estado)
-                    DrawRectangleRec(lista_enemigos[i].base.rec, lista_enemigos[i].color);
-            }
+            enemigos_correr(fondo_inicial); // yoalvao
 
             if (espadaVisible > 0)
                 DrawRectangleRec(jugador1.arma.rango, jugador1.arma.color);
