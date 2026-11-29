@@ -1,5 +1,6 @@
 #include "eventos.h"
 #include "visuales.h"
+#include "plataf.h"
 #include "menu.h"
 #include "sonido.h"
 
@@ -23,7 +24,6 @@ int main()
     areas[0].rect = {0.0F, 0.0F, 10.0F, (float)LARGO_pantalla};
     areas[1].rect = {(float)(ANCHO_PANTALLA - 10), 0.0F, 10.0F, (float)LARGO_pantalla};
 
-    Texture2D plat_text = LoadTexture("plataforma.png");
 
     SetTextureFilter(jugador_text, TEXTURE_FILTER_BILINEAR);
     SetTextureFilter(murc_text, TEXTURE_FILTER_BILINEAR);
@@ -114,8 +114,7 @@ int main()
 
             corazones_vida(&jugador1);
 
-            for (int i = 0; i < numObjetos; i++)
-                textura_plataformas(plat_text, escenario[i].rect);
+           plataformas_correr();//yoalvaro
 
             tienda_dibujar_icono(&jugador1, fondo_inicial);
 
@@ -159,7 +158,6 @@ int main()
     UnloadTexture(fondos[2]);
     UnloadTexture(jugador_text);
     UnloadTexture(murc_text);
-    UnloadTexture(plat_text);
     UnloadTexture(corazon_rojo);
     UnloadTexture(corazon_oscuro);
     CloseWindow();
