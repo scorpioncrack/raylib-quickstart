@@ -33,7 +33,6 @@ int main()
     SetTargetFPS(60);
 
     tienda_cargar();
-    jugador1.monedas = 100; // temporal, para probar
 
     switch (jugador1.tipo)
     {
