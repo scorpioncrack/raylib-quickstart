@@ -1,6 +1,9 @@
 // MELANY DENISSE FLORES ALVAREZ
+// LIBRERIA VISUAL UNICA: texturas, sprites, HUD, plataformas, enemigos y menus.
+// Reemplaza a: enemigos.h, hud.h, plataf.h, menu.h (e inicio.h, que no se usaba).
 #pragma once
 #include "eventos.h"
+// ====================== CONFIGURACION ======================
 #define FILAS 3
 #define ESCALA_SPRITE 0.8f
 enum
@@ -12,47 +15,113 @@ enum
 
 // murcielago (1 fila, 4 cuadros)
 #define FMUR 4
-#define MURW 90.0f // ancho al dibujar, sube o baja para ajustar
-float tmu = 0.0f;
-int fmu = 0;
+#define MURW 90.0f // ancho al dibujar
 
-// texturas de corazones
-Texture2D corazon_rojo;
-Texture2D corazon_oscuro;
-
-Texture2D golpe_text;
+// golpe de espada
 #define GOLPE_CUADROS 4
 #define GOLPE_DURACION 0.15F // igual que espadaVisible en act_jug
 #define GOLPE_ESCALA 3.0F
 
-void corazones_vida(Player *vida)
-{
-    int maxVidas = 5;
-    float margen = 20.0f;     // Distancia desde la esquina superior izquierda
-    float tamano = 100.0f;    // Ancho y alto de cada corazon
-    float separacion = 45.0f; // Espacio entre cada corazon
+// HUD (debajo de los corazones)
+#define HUD_X 20
+#define HUD_Y 130
+#define HUD_ANCHO 90
+#define HUD_ALTO 24
 
-    for (int i = 0; i < maxVidas; i++)
+// plataformas
+#define PLAT_TILE 64.0F     // tamano en pantalla de cada cuadro de la textura
+#define PLAT_ATASCO_MAX 150 // maximo de pixeles para sacar al jugador de una plataforma
+
+// enemigos
+#define ENE_PASO 0.12F // segundos por cuadro
+#define ENE_VER_CAJA 0 // 1 = dibuja la caja de colision
+
+// ====================== DATOS ======================
+Texture2D texJug, texMur, platTex;
+Texture2D corazon_rojo, corazon_oscuro, golpe_text;
+
+// una hoja por pantalla (el orden es el de fondos)
+static const char *eneArc[NUM_FONDOS] = {"enemigos/enemigo1.png", "enemigos/enemigo2.png", "enemigos/enemigo3.png"};
+static const int eneFrm[NUM_FONDOS] = {4, 4, 1};
+static const float eneEsc[NUM_FONDOS] = {1.5F, 1.5F, 0.8F};
+Texture2D eneTex[NUM_FONDOS];
+
+float tmu = 0.0f;
+int fmu = 0;
+
+// menu
+enum
+{
+    ESTADO_MENU,
+    ESTADO_JUEGO,
+    ESTADO_OPCIONES
+};
+enum
+{
+    OPC_JUGAR,
+    OPC_OPCIONES,
+    OPC_SALIR,
+    NUM_OPC
+};
+int estado = ESTADO_MENU;
+bool salir = false;
+bool partidaIniciada = false;
+int menuSel = 0;
+
+// ====================== CARGA / DESCARGA ======================
+static void filtro(Texture2D tex, int tipo)
+{
+    if (tex.id != 0)
+        SetTextureFilter(tex, tipo);
+}
+
+// despues de InitWindow y SearchAndSetResourceDir
+void visuales_cargar()
+{
+    texJug = LoadTexture("protagonista/personaje_principal.png");
+    texMur = LoadTexture("protagonista/personaje_volar.png");
+    fondos[0] = LoadTexture("fondo1.png");
+    fondos[1] = LoadTexture("fondo2.png");
+    fondos[2] = fondos[0]; // misma imagen, se carga una sola vez
+    corazon_rojo = LoadTexture("vida/vida_llena.png");
+    corazon_oscuro = LoadTexture("vida/vida_vacia.png");
+    golpe_text = LoadTexture("efectos/golpe.png");
+    platTex = LoadTexture("plataforma.png");
+
+    filtro(texJug, TEXTURE_FILTER_BILINEAR);
+    filtro(texMur, TEXTURE_FILTER_BILINEAR);
+    filtro(golpe_text, TEXTURE_FILTER_POINT);
+    filtro(platTex, TEXTURE_FILTER_POINT);
+
+    for (int i = 0; i < NUM_FONDOS; i++)
     {
-        Texture2D texActual;
-        if (i < vida->vida)
-            texActual = corazon_rojo;
-        else
-            texActual = corazon_oscuro;
-
-        Rectangle origen = {0, 0, (float)texActual.width, (float)texActual.height};
-        Rectangle destino = {margen + (i * separacion), margen, tamano, tamano};
-
-        DrawTexturePro(texActual, origen, destino, Vector2{0, 0}, 0.0f, WHITE);
+        eneTex[i] = LoadTexture(eneArc[i]);
+        filtro(eneTex[i], TEXTURE_FILTER_POINT);
     }
+
+    areas[0].rect = {0.0F, 0.0F, 10.0F, (float)LARGO_pantalla};
+    areas[1].rect = {(float)(ANCHO_PANTALLA - 10), 0.0F, 10.0F, (float)LARGO_pantalla};
+
+    tienda_cargar();
 }
 
-void textura_plataformas(Texture2D tex, Rectangle rect)
+// antes de CloseWindow
+void visuales_descargar()
 {
-    Rectangle origen = {0, 0, (float)tex.width, (float)tex.height};
-    DrawTexturePro(tex, origen, rect, Vector2{0, 0}, 0.0f, WHITE);
+    tienda_descargar();
+    UnloadTexture(fondos[0]);
+    UnloadTexture(fondos[1]);
+    UnloadTexture(texJug);
+    UnloadTexture(texMur);
+    UnloadTexture(corazon_rojo);
+    UnloadTexture(corazon_oscuro);
+    UnloadTexture(golpe_text);
+    UnloadTexture(platTex);
+    for (int i = 0; i < NUM_FONDOS; i++)
+        UnloadTexture(eneTex[i]);
 }
 
+// ====================== PANTALLAS ======================
 void cargar(int pan)
 {
     if (pan == 0)
@@ -77,7 +146,7 @@ void cargar(int pan)
         numEnemigos = sizeof(ene2) / sizeof(ene2[0]);
     }
 
-    // la lanza en vuelo desaparece al cambiar de pantalla
+    // la lanza y la bala en vuelo desaparecen al cambiar de pantalla
     lanzaDuracion = 0;
     balaDuracion = 0;
 }
@@ -124,27 +193,158 @@ void pantallas(Player *jugador)
     }
 }
 
+// ====================== FONDO, VIDA Y HUD ======================
 void fondo1(Texture2D fondo_text)
 {
-    Rectangle origen = {0, 0, (float)fondo_text.width, (float)fondo_text.height};
-    Rectangle destino = {0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()};
-
-    DrawTexturePro(fondo_text, origen, destino, Vector2{0, 0}, 0.0f, WHITE);
+    Rectangle ori = {0, 0, (float)fondo_text.width, (float)fondo_text.height};
+    Rectangle des = {0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()};
+    DrawTexturePro(fondo_text, ori, des, Vector2{0, 0}, 0.0f, WHITE);
 }
 
+void corazones_vida(Player *vida)
+{
+    float mar = 20.0f; // distancia desde la esquina superior izquierda
+    float tam = 100.0f;
+    float sep = 45.0f; // espacio entre corazones
+
+    for (int i = 0; i < VIDA_MAX; i++)
+    {
+        Texture2D tex = corazon_oscuro;
+        if (i < vida->vida)
+            tex = corazon_rojo;
+
+        Rectangle ori = {0, 0, (float)tex.width, (float)tex.height};
+        Rectangle des = {mar + (i * sep), mar, tam, tam};
+        DrawTexturePro(tex, ori, des, Vector2{0, 0}, 0.0f, WHITE);
+    }
+}
+
+// cada segmento es 1 de sangre
+void hud_sangre(Player *j)
+{
+    DrawText("SANGRE", HUD_X, HUD_Y, 20, WHITE);
+
+    for (int i = 0; i < 3; i++)
+    {
+        int x = HUD_X + i * (HUD_ANCHO + 8);
+        int y = HUD_Y + 28;
+
+        // cuanto de este segmento esta lleno (0 a 1)
+        float llen = fminf(fmaxf(j->sangre - i, 0.0F), 1.0F);
+
+        DrawRectangle(x, y, HUD_ANCHO, HUD_ALTO, Fade(BLACK, 0.6F));
+        DrawRectangle(x, y, (int)(HUD_ANCHO * llen), HUD_ALTO, RED);
+        DrawRectangleLines(x, y, HUD_ANCHO, HUD_ALTO, WHITE);
+    }
+}
+
+void hud_monedas(Player *j)
+{
+    int y = HUD_Y + 80;
+    DrawCircle(HUD_X + 16, y + 16, 16, GOLD);
+    DrawText(TextFormat("x %d", j->monedas), HUD_X + 42, y, 32, YELLOW);
+}
+
+void hud_correr(Player *j)
+{
+    hud_sangre(j);
+    hud_monedas(j);
+}
+
+// ====================== PLATAFORMAS ======================
+// dibuja UNA plataforma repitiendo la textura; los cuadros del borde se recortan
+static void plataformas_dibujar_una(Rectangle r)
+{
+    if (platTex.id == 0)
+    {
+        DrawRectangleRec(r, DARKGRAY); // marcador si no existe plataforma.png
+        return;
+    }
+
+    for (float y = 0; y < r.height; y += PLAT_TILE)
+    {
+        float th = fminf(PLAT_TILE, r.height - y);
+        for (float x = 0; x < r.width; x += PLAT_TILE)
+        {
+            float tw = fminf(PLAT_TILE, r.width - x);
+            Rectangle ori = {0, 0, platTex.width * (tw / PLAT_TILE), platTex.height * (th / PLAT_TILE)};
+            Rectangle des = {r.x + x, r.y + y, tw, th};
+            DrawTexturePro(platTex, ori, des, Vector2{0, 0}, 0.0f, WHITE);
+        }
+    }
+}
+
+static bool plataformas_choca(Player *j)
+{
+    for (int i = 0; i < numObjetos; i++)
+    {
+        if (escenario[i].blocking)
+        {
+            if (CheckCollisionRecs(j->rec, escenario[i].rect))
+                return true;
+        }
+    }
+    return false;
+}
+
+static void plataformas_poner(Player *j, float x, float y)
+{
+    j->pos.x = x;
+    j->pos.y = y;
+    j->rec.x = x;
+    j->rec.y = y;
+}
+
+// si el jugador quedo metido en una plataforma, lo saca por la salida mas cercana
+static void plataformas_liberar(Player *j)
+{
+    if (!plataformas_choca(j))
+        return;
+
+    float ox = j->pos.x;
+    float oy = j->pos.y;
+
+    // arriba, izquierda, derecha y abajo
+    const float dirs[4][2] = {{0, -1}, {-1, 0}, {1, 0}, {0, 1}};
+    for (int d = 0; d < 4; d++)
+    {
+        for (int pas = 1; pas <= PLAT_ATASCO_MAX; pas++)
+        {
+            plataformas_poner(j, ox + dirs[d][0] * pas, oy + dirs[d][1] * pas);
+            if (!plataformas_choca(j))
+            {
+                j->velY = 0;
+                return;
+            }
+        }
+    }
+
+    plataformas_poner(j, ox, oy); // sin salida: lo deja donde estaba
+}
+
+void plataformas_correr(Player *j)
+{
+    plataformas_liberar(j);
+    for (int i = 0; i < numObjetos; i++)
+        plataformas_dibujar_una(escenario[i].rect);
+}
+
+// ====================== JUGADOR ======================
 void actualizar_animacion(Player *j)
 {
-    int nueva;
-    if (j->volar || j->saltar != 1)
-        nueva = FILA_SALTO;
+    int nue;
+    if (j->volar)
+        nue = FILA_SALTO;
+    else if (j->saltar != 1)
+        nue = FILA_SALTO;
     else if (j->velX != 0)
-        nueva = FILA_CORRER;
+        nue = FILA_CORRER;
     else
-        nueva = FILA_QUIETO;
+        nue = FILA_QUIETO;
 
-    if (nueva != fila_anim)
+    if (nue != fila_anim)
     {
-        fila_anim = nueva;
+        fila_anim = nue;
         fra = 0;
         tiem = 0;
     }
@@ -164,16 +364,14 @@ void actualizar_animacion(Player *j)
     }
     else
     {
-        float paso;
+        float pas = 0.25f;
         if (fila_anim == FILA_CORRER)
-            paso = 0.10f;
-        else
-            paso = 0.25f;
+            pas = 0.10f;
 
         tiem += GetFrameTime();
-        if (tiem >= paso)
+        if (tiem >= pas)
         {
-            tiem -= paso;
+            tiem -= pas;
             fra = (fra + 1) % FRAM;
         }
     }
@@ -194,19 +392,17 @@ void dibujar_jugador(Texture2D tex, Player *j, Color tinte)
 {
     float anc = tex.width / (float)FRAM;
     float alt = tex.height / (float)FILAS;
-
-    float anchoOrigen = anc;
+    float anO = anc;
     if (j->dir < 0)
-        anchoOrigen = -anc;
+        anO = -anc;
 
-    Rectangle ori = {fra * anc, fila_anim * alt, anchoOrigen, alt};
+    Rectangle ori = {fra * anc, fila_anim * alt, anO, alt};
 
     float w = anc * ESCALA_SPRITE;
     float h = alt * ESCALA_SPRITE;
-    Rectangle dest = {j->rec.x + j->rec.width / 2 - w / 2,
-                      j->rec.y + j->rec.height - h, w, h};
+    Rectangle des = {j->rec.x + j->rec.width / 2 - w / 2, j->rec.y + j->rec.height - h, w, h};
 
-    DrawTexturePro(tex, ori, dest, Vector2{0, 0}, 0.0f, tinte);
+    DrawTexturePro(tex, ori, des, Vector2{0, 0}, 0.0f, tinte);
 }
 
 // dibuja el murcielago centrado en la caja
@@ -214,19 +410,17 @@ void dibujar_murc(Texture2D tex, Player *j, Color tinte)
 {
     float anc = tex.width / (float)FMUR;
     float alt = (float)tex.height;
-
-    float anchoOrigen = anc;
+    float anO = anc;
     if (j->dir < 0)
-        anchoOrigen = -anc;
+        anO = -anc;
 
-    Rectangle ori = {fmu * anc, 0, anchoOrigen, alt};
+    Rectangle ori = {fmu * anc, 0, anO, alt};
 
     float w = MURW;
     float h = alt * w / anc;
-    Rectangle dest = {j->rec.x + j->rec.width / 2 - w / 2,
-                      j->rec.y + j->rec.height / 2 - h / 2, w, h};
+    Rectangle des = {j->rec.x + j->rec.width / 2 - w / 2, j->rec.y + j->rec.height / 2 - h / 2, w, h};
 
-    DrawTexturePro(tex, ori, dest, Vector2{0, 0}, 0.0f, tinte);
+    DrawTexturePro(tex, ori, des, Vector2{0, 0}, 0.0f, tinte);
 }
 
 void dibujar_golpe(Player *j)
@@ -242,11 +436,11 @@ void dibujar_golpe(Player *j)
     }
 
     // que cuadro toca segun cuanto lleva el golpe
-    int cuadro = (int)((1.0F - espadaVisible / GOLPE_DURACION) * GOLPE_CUADROS);
-    if (cuadro < 0)
-        cuadro = 0;
-    if (cuadro > GOLPE_CUADROS - 1)
-        cuadro = GOLPE_CUADROS - 1;
+    int cua = (int)((1.0F - espadaVisible / GOLPE_DURACION) * GOLPE_CUADROS);
+    if (cua < 0)
+        cua = 0;
+    if (cua > GOLPE_CUADROS - 1)
+        cua = GOLPE_CUADROS - 1;
 
     float anc = golpe_text.width / (float)GOLPE_CUADROS;
     float alt = (float)golpe_text.height;
@@ -254,19 +448,234 @@ void dibujar_golpe(Player *j)
     float h = alt * GOLPE_ESCALA;
 
     // el arco gira alrededor de un punto a la izquierda del cuadro
-    float centroArco = 4 * GOLPE_ESCALA;
-    float centroX = j->rec.x + j->rec.width / 2;
-    float centroY = j->rec.y + 30.0F + j->arma.rango.height / 2;
+    float cen = 4 * GOLPE_ESCALA;
+    float cx = j->rec.x + j->rec.width / 2;
+    float cy = j->rec.y + 30.0F + j->arma.rango.height / 2;
 
-    float anchoOrigen = anc;
-    float x = centroX - centroArco;
+    float anO = anc;
+    float x = cx - cen;
     if (j->dir < 0)
     {
-        anchoOrigen = -anc; // voltear si mira a la izquierda
-        x = centroX - w + centroArco;
+        anO = -anc; // voltear si mira a la izquierda
+        x = cx - w + cen;
     }
 
-    Rectangle origen = {cuadro * anc, 0, anchoOrigen, alt};
-    Rectangle destino = {x, centroY - h / 2, w, h};
-    DrawTexturePro(golpe_text, origen, destino, Vector2{0, 0}, 0.0f, WHITE);
+    Rectangle ori = {cua * anc, 0, anO, alt};
+    Rectangle des = {x, cy - h / 2, w, h};
+    DrawTexturePro(golpe_text, ori, des, Vector2{0, 0}, 0.0f, WHITE);
+}
+
+// ====================== ENEMIGOS ======================
+static void enemigos_dibujar_uno(Enemigo *e, int ind, int pan)
+{
+    Texture2D tex = eneTex[pan];
+
+    // sin sprite queda el rectangulo de color
+    if (tex.id == 0)
+    {
+        DrawRectangleRec(e->base.rec, e->color);
+        return;
+    }
+
+    float anc = tex.width / (float)eneFrm[pan];
+    float alt = (float)tex.height;
+
+    // cada enemigo va desfasado para que no aleteen todos igual
+    int cua = ((int)(GetTime() / ENE_PASO) + ind) % eneFrm[pan];
+
+    float anO = anc;
+    if (e->base.dir < 0)
+        anO = -anc;
+    Rectangle ori = {cua * anc, 0, anO, alt};
+
+    // pies en el borde de abajo de la caja, centrado
+    float w = anc * eneEsc[pan];
+    float h = alt * eneEsc[pan];
+    Rectangle des = {e->base.rec.x + e->base.rec.width / 2 - w / 2, e->base.rec.y + e->base.rec.height - h, w, h};
+
+    DrawTexturePro(tex, ori, des, Vector2{0, 0}, 0.0f, WHITE);
+
+#if ENE_VER_CAJA
+    DrawRectangleLinesEx(e->base.rec, 2, RED);
+#endif
+}
+
+void enemigos_dibujar(int pan)
+{
+    for (int i = 0; i < numEnemigos; i++)
+    {
+        if (lista_enemigos[i].estado)
+            enemigos_dibujar_uno(&lista_enemigos[i], i, pan);
+    }
+}
+
+// ====================== MENUS ======================
+void texto_centrado(const char *texto, int y, int tam, Color color)
+{
+    int anc = MeasureText(texto, tam);
+    DrawText(texto, (GetScreenWidth() - anc) / 2, y, tam, color);
+}
+
+// teclado o mando
+static bool ir_abj()
+{
+    if (IsKeyPressed(KEY_DOWN))
+        return true;
+    return IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN);
+}
+
+static bool ir_arr()
+{
+    if (IsKeyPressed(KEY_UP))
+        return true;
+    return IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP);
+}
+
+static bool ir_ok()
+{
+    if (IsKeyPressed(KEY_ENTER))
+        return true;
+    return IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN);
+}
+
+static bool ir_atras()
+{
+    if (IsKeyPressed(KEY_ESCAPE))
+        return true;
+    if (IsKeyPressed(KEY_BACKSPACE))
+        return true;
+    if (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT))
+        return true;
+    return ir_ok();
+}
+
+void menu_actualizar()
+{
+    if (ir_abj())
+    {
+        menuSel = (menuSel + 1) % NUM_OPC;
+        sonido_tocar("seleccion");
+    }
+
+    if (ir_arr())
+    {
+        menuSel = (menuSel + NUM_OPC - 1) % NUM_OPC;
+        sonido_tocar("seleccion");
+    }
+
+    if (ir_ok())
+    {
+        sonido_tocar("seleccion");
+        if (menuSel == OPC_JUGAR)
+        {
+            estado = ESTADO_JUEGO;
+            partidaIniciada = true;
+        }
+        if (menuSel == OPC_OPCIONES)
+            estado = ESTADO_OPCIONES;
+        if (menuSel == OPC_SALIR)
+            salir = true;
+    }
+}
+
+void menu_dibujar()
+{
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+
+    fondo1(fondos[0]);
+    DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.5F));
+
+    texto_centrado("THE ABYSS", sh / 4, 120, GOLD);
+
+    const char *txt[NUM_OPC] = {"Jugar", "Opciones", "Salir"};
+    if (partidaIniciada)
+        txt[OPC_JUGAR] = "Continuar";
+
+    for (int i = 0; i < NUM_OPC; i++)
+    {
+        int y = sh / 2 + i * 90;
+        if (i == menuSel)
+            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, GOLD);
+        else
+            texto_centrado(txt[i], y, 50, WHITE);
+    }
+
+    texto_centrado("ARRIBA/ABAJO: elegir     ENTER: aceptar", sh - 80, 24, LIGHTGRAY);
+}
+
+void opciones_actualizar()
+{
+    if (ir_atras())
+        estado = ESTADO_MENU;
+}
+
+void opciones_dibujar()
+{
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+
+    fondo1(fondos[0]);
+    DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.7F));
+
+    texto_centrado("OPCIONES", 100, 80, GOLD);
+    texto_centrado("Teclado / Mando", 210, 36, LIGHTGRAY);
+
+    const char *lin[] = {
+        "Mover: Flechas / Stick izquierdo",
+        "Saltar: Z / A",
+        "Espada: X / X",
+        "Dash: C / B",
+        "Lanza de sangre: F / Y",
+        "Murcielago: A / Start",
+        "Curacion: S / Cruceta abajo",
+        "Fortalecimiento: D / Cruceta arriba",
+        "Tienda: E",
+        "Pausa: ESC"};
+    int tot = sizeof(lin) / sizeof(lin[0]);
+
+    for (int i = 0; i < tot; i++)
+        texto_centrado(lin[i], 290 + i * 55, 36, WHITE);
+
+    texto_centrado("ESC / ENTER: volver", sh - 80, 24, LIGHTGRAY);
+}
+
+// ====================== ESCENA DE JUEGO ======================
+void juego_dibujar()
+{
+    fondo1(fondos[fondo_inicial]);
+    corazones_vida(&jugador1);
+    hud_correr(&jugador1);
+    plataformas_correr(&jugador1);
+    recompensas_correr(&jugador1, fondo_inicial);
+    tienda_dibujar_icono(&jugador1, fondo_inicial);
+
+    // parpadeo mientras es invulnerable
+    Color tin = WHITE;
+    if (jugador1.invul > 0)
+    {
+        if ((int)(jugador1.invul * 10) % 2 == 0)
+            tin = Fade(WHITE, 0.3F);
+    }
+
+    if (jugador1.volar)
+        dibujar_murc(texMur, &jugador1, tin);
+    else
+        dibujar_jugador(texJug, &jugador1, tin);
+
+    enemigos_dibujar(fondo_inicial);
+    dibujar_golpe(&jugador1);
+
+    if (lanzaDuracion > 0)
+        DrawRectangleRec(lanza.rango, lanza.color);
+
+    if (balaDuracion > 0)
+    {
+        int cx = (int)(bala.rango.x + bala.rango.width / 2);
+        int cy = (int)(bala.rango.y + bala.rango.height / 2);
+        DrawCircle(cx, cy, 12, MAROON);
+        DrawCircle(cx, cy, 6, RED);
+    }
+
+    tienda_dibujar_menu(&jugador1);
 }

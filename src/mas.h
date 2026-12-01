@@ -1,4 +1,7 @@
 // TIENDA (libreria autocontenida)
+// ESTA LIBRERIA SE ENCARGA DE LA TIENDA
+//DE LAS RECOMPENSAS ()AS SOBRE LAS RPATAFORMAS)
+
 #pragma once
 #include "propiedades.h"
 
@@ -178,8 +181,6 @@ static void tienda_dibujar_menu(Player *j)
 }
 
 // RECOMPENSAS: monedas sobre las plataformas del murcielago
-#pragma once
-#include "propiedades.h"
 
 typedef struct Recompensa
 {
