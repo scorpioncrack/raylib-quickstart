@@ -140,6 +140,14 @@ int main()
             if (lanzaDuracion > 0)
                 DrawRectangleRec(lanza.rango, lanza.color);
 
+            if (balaDuracion > 0)
+            {
+                int cx = (int)(bala.rango.x + bala.rango.width / 2);
+                int cy = (int)(bala.rango.y + bala.rango.height / 2);
+                DrawCircle(cx, cy, 12, MAROON);
+                DrawCircle(cx, cy, 6, RED);
+            }
+
             tienda_dibujar_menu(&jugador1);
             break;
         }

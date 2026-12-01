@@ -23,6 +23,10 @@
 #define MONEDAS_GOLPE 2  //ALV
 #define MONEDAS_MATAR 15  //ALV
 #define SANGRE_GOLPE 0.5F //ALV
+#define VEL_BALA 6
+#define BALA_DURACION 3
+#define DISPARO_ESPERA 2.0F
+#define DISPARO_RANGO 900
 
 typedef struct Armas
 {
@@ -68,6 +72,9 @@ typedef struct Enemigo
     float desplazado;
     float velocidad;
     Armas ataque;
+
+    int dispara;   //ALV
+    float recarga;
 } _enemigo;
 
 // jugador
@@ -95,6 +102,7 @@ Armas contacto = {-1, {X, Y, 48.0F, 48.0F}, RED, 1, 0.0F};
 // armas: tipo, rango, color, dano, tiempo entre ataques (seg)
 Armas espada = {1, {X, Y, 16.0F, 32.0F}, RED, 5, 0.4F};
 Armas lanza = {4, {X, Y, 32.0F, 16.0F}, BLUE, 8, 1.0F};
+Armas bala = {5, {X, Y, 24.0F, 12.0F}, MAROON, 1, 0.0F};
 
 // pantalla 0
 Objeto esc0[] = {
@@ -149,7 +157,7 @@ Objeto esc2[] = {
     {{1500, 200, 220, 30}, 1, BLUE}};
 
 Enemigo ene2[] = {
-    {{{1000, 652}, {1000, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 3}, 1, GREEN, 150.0F, 0.0F, 2.0F, contacto}};
+    {{{1000, 652}, {1000, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F}};
 
 // los que usa el juego (cambian con cargar())
 Objeto *escenario = esc0;

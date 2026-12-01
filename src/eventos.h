@@ -17,6 +17,8 @@ float timer = 100.0F, espadaVisible = 0.0F, dashEspera = 0.0F, dashDuracion = 0.
 float fortalecimientoDuracion = 0.0F;
 float danoExtra = 1.0F;
 int lanzaDir = 1; // direccion en la que va la lanza (se fija al lanzarla)
+float balaDuracion = 0.0F;
+int balaDir = 1;
 float tiem = 0.0F;
 int fra = 0;
 int fila_anim = 0; // 0 quieto, 1 correr, 2 saltar
@@ -40,6 +42,9 @@ void enemigo_ataque(Player &jugador);
 void enemigos(Player jugador);
 void patrulla();
 
+void cazador(Enemigo *enemigo);
+void bala_enemiga(Player *jugador);
+
 // ==================== ACTUALIZAR ====================
 
 void act_jug(Player *entidad)
@@ -52,6 +57,8 @@ void act_jug(Player *entidad)
     dashDuracion -= GetFrameTime();
     lanzaDuracion -= GetFrameTime();
     fortalecimientoDuracion -= GetFrameTime();
+    fortalecimientoDuracion -= GetFrameTime();
+    balaDuracion -= GetFrameTime();
 
     // entradas del control (la animacion la maneja actualizar_animacion)
     float ejeX = GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_X);
@@ -198,6 +205,10 @@ void act_jug(Player *entidad)
             espadaVisible = 0.15F;
             sonido_tocar("espada"); // NUEVO
         }
+    }
+     if (balaDuracion > 0)
+    {
+        bala_enemiga(entidad);
     }
 
     // dano de enemigos y movimiento
@@ -468,15 +479,87 @@ void patrulla()
 
         if (enemigo->estado)
         {
-            if (enemigo->desplazado >= enemigo->distancia)
+            if (enemigo->dispara)
             {
-                enemigo->base.dir *= -1;
-                enemigo->desplazado = 0;
+                cazador(enemigo);
             }
+            else
+            {
+                if (enemigo->desplazado >= enemigo->distancia)
+                {
+                    enemigo->base.dir *= -1;
+                    enemigo->desplazado = 0;
+                }
 
-            enemigo->base.velX = enemigo->base.dir * enemigo->velocidad;
-            movimiento(&enemigo->base);
-            enemigo->desplazado += fabsf(enemigo->base.velX);
+                enemigo->base.velX = enemigo->base.dir * enemigo->velocidad;
+                movimiento(&enemigo->base);
+                enemigo->desplazado += fabsf(enemigo->base.velX);
+            }
+        }
+    }
+}
+
+// el cazador no se mueve, mira al jugador y dispara
+void cazador(Enemigo *enemigo)
+{
+    if (jugador1.pos.x > enemigo->base.pos.x)
+        enemigo->base.dir = 1;
+    else
+        enemigo->base.dir = -1;
+
+    enemigo->base.velX = 0;
+    movimiento(&enemigo->base);
+
+    enemigo->recarga -= GetFrameTime();
+
+    if (enemigo->recarga <= 0 && balaDuracion <= 0 && jugador1.vida > 0)
+    {
+        if (fabsf(jugador1.pos.x - enemigo->base.pos.x) < DISPARO_RANGO)
+        {
+            enemigo->recarga = DISPARO_ESPERA;
+            balaDuracion = BALA_DURACION;
+            balaDir = enemigo->base.dir;
+            sonido_tocar("lanza");
+
+            if (balaDir == 1)
+                bala.rango.x = enemigo->base.pos.x + enemigo->base.rec.width;
+            else
+                bala.rango.x = enemigo->base.pos.x - bala.rango.width;
+            bala.rango.y = enemigo->base.pos.y + 16.0F;
+        }
+    }
+}
+
+// la bala avanza, choca con paredes y le quita vida al jugador
+void bala_enemiga(Player *jugador)
+{
+    bala.rango.x += balaDir * VEL_BALA;
+
+    // chocar con paredes/plataformas
+    for (int i = 0; i < numObjetos; i++)
+    {
+        if (escenario[i].blocking && CheckCollisionRecs(bala.rango, escenario[i].rect))
+        {
+            balaDuracion = 0;
+            return;
+        }
+    }
+
+    // chocar con el jugador
+    if (jugador->invul <= 0 && jugador->vida > 0)
+    {
+        if (CheckCollisionRecs(bala.rango, jugador->rec))
+        {
+            jugador->vida -= bala.dano;
+            jugador->invul = IFRAME;
+            if (jugador->vida <= 0)
+            {
+                jugador->estado = 0;
+                sonido_tocar("perder");
+            }
+            else
+                sonido_tocar("dano");
+            balaDuracion = 0;
         }
     }
 }

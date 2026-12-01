@@ -23,7 +23,7 @@ Texture2D corazon_oscuro;
 Texture2D golpe_text;
 #define GOLPE_CUADROS 4
 #define GOLPE_DURACION 0.15F // igual que espadaVisible en act_jug
-#define GOLPE_ESCALA 3.0F  
+#define GOLPE_ESCALA 3.0F
 
 void corazones_vida(Player *vida)
 {
@@ -79,6 +79,7 @@ void cargar(int pan)
 
     // la lanza en vuelo desaparece al cambiar de pantalla
     lanzaDuracion = 0;
+    balaDuracion = 0;
 }
 
 void pantallas(Player *jugador)
