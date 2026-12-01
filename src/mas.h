@@ -1,7 +1,4 @@
 // TIENDA (libreria autocontenida)
-// ESTA LIBRERIA SE ENCARGA DE LA TIENDA
-//DE LAS RECOMPENSAS ()AS SOBRE LAS RPATAFORMAS)
-
 #pragma once
 #include "propiedades.h"
 
@@ -65,18 +62,22 @@ static bool tienda_tiene(int hab)
 
 static bool tienda_cerca(Player *j, int pantalla)
 {
-    return pantalla == PANTALLA_TIENDA &&
-           CheckCollisionRecs(j->rec, tiendaIcono);
+    if (pantalla != PANTALLA_TIENDA)
+        return false;
+    return CheckCollisionRecs(j->rec, tiendaIcono);
 }
 
 static void tienda_actualizar(Player *j, int pantalla)
 {
     if (!tiendaAbierta)
     {
-        if (tienda_cerca(j, pantalla) && IsKeyPressed(KEY_E))
+        if (tienda_cerca(j, pantalla))
         {
-            tiendaAbierta = true;
-            tiendaSel = 0;
+            if (IsKeyPressed(KEY_E))
+            {
+                tiendaAbierta = true;
+                tiendaSel = 0;
+            }
         }
         return;
     }
@@ -95,15 +96,20 @@ static void tienda_actualizar(Player *j, int pantalla)
     if (IsKeyPressed(KEY_ENTER))
     {
         Habilidad *h = &habilidades[tiendaSel];
-        if (!h->comprada && j->monedas >= h->precio)
+        if (!h->comprada)
         {
-            j->monedas -= h->precio;
-            h->comprada = true;
-            sonido_tocar("seleccion"); // NUEVO
+            if (j->monedas >= h->precio)
+            {
+                j->monedas -= h->precio;
+                h->comprada = true;
+                sonido_tocar("seleccion");
+            }
         }
     }
 
-    if (IsKeyPressed(KEY_E) || IsKeyPressed(KEY_BACKSPACE))
+    if (IsKeyPressed(KEY_E))
+        tiendaAbierta = false;
+    if (IsKeyPressed(KEY_BACKSPACE))
         tiendaAbierta = false;
 }
 
@@ -119,8 +125,11 @@ static void tienda_dibujar_icono(Player *j, int pantalla)
     else
         DrawRectangleRec(tiendaIcono, GOLD); // marcador temporal
 
-    if (tienda_cerca(j, pantalla) && !tiendaAbierta)
-        DrawText("E: Entrar", (int)tiendaIcono.x, (int)tiendaIcono.y - 30, 24, WHITE);
+    if (tienda_cerca(j, pantalla))
+    {
+        if (!tiendaAbierta)
+            DrawText("E: Entrar", (int)tiendaIcono.x, (int)tiendaIcono.y - 30, 24, WHITE);
+    }
 }
 
 static void tienda_dibujar_menu(Player *j)
@@ -176,11 +185,9 @@ static void tienda_dibujar_menu(Player *j)
 
     DrawText("ARRIBA/ABAJO: elegir   ENTER: comprar   E: salir",
              (int)panel.x + 30, (int)panel.y + 600, 20, LIGHTGRAY);
-
-             
 }
 
-// RECOMPENSAS: monedas sobre las plataformas del murcielago
+// ---------- RECOMPENSAS: monedas sobre las plataformas del murcielago ----------
 
 typedef struct Recompensa
 {

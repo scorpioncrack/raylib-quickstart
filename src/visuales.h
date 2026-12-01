@@ -3,6 +3,7 @@
 // Reemplaza a: enemigos.h, hud.h, plataf.h, menu.h (e inicio.h, que no se usaba).
 #pragma once
 #include "eventos.h"
+
 // ====================== CONFIGURACION ======================
 #define FILAS 3
 #define ESCALA_SPRITE 0.8f
