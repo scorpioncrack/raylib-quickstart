@@ -20,6 +20,11 @@ int fmu = 0;
 Texture2D corazon_rojo;
 Texture2D corazon_oscuro;
 
+Texture2D golpe_text;
+#define GOLPE_CUADROS 4
+#define GOLPE_DURACION 0.15F // igual que espadaVisible en act_jug
+#define GOLPE_ESCALA 3.0F  
+
 void corazones_vida(Player *vida)
 {
     int maxVidas = 5;
@@ -221,4 +226,46 @@ void dibujar_murc(Texture2D tex, Player *j, Color tinte)
                       j->rec.y + j->rec.height / 2 - h / 2, w, h};
 
     DrawTexturePro(tex, ori, dest, Vector2{0, 0}, 0.0f, tinte);
+}
+
+void dibujar_golpe(Player *j)
+{
+    if (espadaVisible <= 0)
+        return;
+
+    // si no existe la imagen, queda el cuadro rojo de siempre
+    if (golpe_text.id == 0)
+    {
+        DrawRectangleRec(j->arma.rango, j->arma.color);
+        return;
+    }
+
+    // que cuadro toca segun cuanto lleva el golpe
+    int cuadro = (int)((1.0F - espadaVisible / GOLPE_DURACION) * GOLPE_CUADROS);
+    if (cuadro < 0)
+        cuadro = 0;
+    if (cuadro > GOLPE_CUADROS - 1)
+        cuadro = GOLPE_CUADROS - 1;
+
+    float anc = golpe_text.width / (float)GOLPE_CUADROS;
+    float alt = (float)golpe_text.height;
+    float w = anc * GOLPE_ESCALA;
+    float h = alt * GOLPE_ESCALA;
+
+    // el arco gira alrededor de un punto a la izquierda del cuadro
+    float centroArco = 4 * GOLPE_ESCALA;
+    float centroX = j->rec.x + j->rec.width / 2;
+    float centroY = j->rec.y + 30.0F + j->arma.rango.height / 2;
+
+    float anchoOrigen = anc;
+    float x = centroX - centroArco;
+    if (j->dir < 0)
+    {
+        anchoOrigen = -anc; // voltear si mira a la izquierda
+        x = centroX - w + centroArco;
+    }
+
+    Rectangle origen = {cuadro * anc, 0, anchoOrigen, alt};
+    Rectangle destino = {x, centroY - h / 2, w, h};
+    DrawTexturePro(golpe_text, origen, destino, Vector2{0, 0}, 0.0f, WHITE);
 }

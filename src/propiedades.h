@@ -20,6 +20,9 @@
 #define VIDA_MAX 5
 #define COSTO_CURAR 2.0F
 #define CURA_VIDA 3
+#define MONEDAS_GOLPE 2  //ALV
+#define MONEDAS_MATAR 15  //ALV
+#define SANGRE_GOLPE 0.5F //ALV
 
 typedef struct Armas
 {
@@ -90,7 +93,7 @@ Player jugador1 = {
 Armas contacto = {-1, {X, Y, 48.0F, 48.0F}, RED, 1, 0.0F};
 
 // armas: tipo, rango, color, dano, tiempo entre ataques (seg)
-Armas espada = {1, {X, Y, 16.0F, 32.0F}, RED, 2, 0.4F};
+Armas espada = {1, {X, Y, 16.0F, 32.0F}, RED, 5, 0.4F};
 Armas lanza = {4, {X, Y, 32.0F, 16.0F}, BLUE, 8, 1.0F};
 
 // pantalla 0

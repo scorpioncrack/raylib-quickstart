@@ -42,8 +42,6 @@ void patrulla();
 
 // ==================== ACTUALIZAR ====================
 
-
-
 void act_jug(Player *entidad)
 {
     // timers
@@ -78,7 +76,7 @@ void act_jug(Player *entidad)
             {
                 entidad->saltar = 0;
                 entidad->velY = -SALTO;
-                sonido_tocar("saltar");              // NUEVO
+                sonido_tocar("saltar"); // NUEVO
             }
         }
     }
@@ -139,7 +137,7 @@ void act_jug(Player *entidad)
                 entidad->sangre -= 1.0F;
                 lanzaDuracion = LANZA_DURACION;
                 lanzaDir = entidad->dir;
-                sonido_tocar("lanza");               
+                sonido_tocar("lanza");
 
                 if (lanzaDir == 1)
                     lanza.rango.x = entidad->pos.x + entidad->rec.width;
@@ -198,7 +196,7 @@ void act_jug(Player *entidad)
             ataque(entidad);
             timer = 0.0F;
             espadaVisible = 0.15F;
-            sonido_tocar("espada");                  // NUEVO
+            sonido_tocar("espada"); // NUEVO
         }
     }
 
@@ -344,11 +342,12 @@ void lanza_sangre()
             if (CheckCollisionRecs(lanza.rango, enemigo->base.rec))
             {
                 enemigo->base.vida -= (int)roundf(lanza.dano * danoExtra);
-                sonido_tocar("golpe");                       
+                sonido_tocar("golpe");
+                jugador1.monedas += MONEDAS_GOLPE; // NUEVO
                 if (enemigo->base.vida <= 0)
                 {
                     enemigo->estado = 0;
-                    jugador1.monedas += 5;
+                    jugador1.monedas += MONEDAS_MATAR; // antes: += 5
                 }
                 lanzaDuracion = 0;
                 return;
@@ -392,22 +391,22 @@ void impacto(Player *jugador, Enemigo *enemigo)
                 break;
             }
 
-           
-            if (jugador1.sangre + 0.3F <= SANGRE_MAX)
+            if (jugador1.sangre + SANGRE_GOLPE <= SANGRE_MAX)
             {
-                jugador1.sangre += 0.3F;
+                jugador1.sangre += SANGRE_GOLPE;
             }
             else
             {
                 jugador1.sangre = SANGRE_MAX;
             }
+            jugador1.monedas += MONEDAS_GOLPE;
 
             enemigo->base.vida -= (int)roundf(danio * danoExtra);
-            sonido_tocar("golpe");                           
+            sonido_tocar("golpe");
             if (enemigo->base.vida <= 0)
             {
                 enemigo->estado = 0;
-                jugador1.monedas += 5;
+                jugador1.monedas += MONEDAS_MATAR;
             }
         }
     }
@@ -445,7 +444,7 @@ void enemigo_ataque(Player &jugador)
                         sonido_tocar("perder");
                     }
                     else
-                        sonido_tocar("dano");                
+                        sonido_tocar("dano");
                     golpeado = true;
                 }
             }

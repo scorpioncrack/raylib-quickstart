@@ -22,6 +22,8 @@ int main()
 
     corazon_rojo = LoadTexture("vida/vida_llena.png");
     corazon_oscuro = LoadTexture("vida/vida_vacia.png");
+    golpe_text = LoadTexture("efectos/golpe.png"); // <- NUEVO
+    SetTextureFilter(golpe_text, TEXTURE_FILTER_POINT);
 
     areas[0].rect = {0.0F, 0.0F, 10.0F, (float)LARGO_pantalla};
     areas[1].rect = {(float)(ANCHO_PANTALLA - 10), 0.0F, 10.0F, (float)LARGO_pantalla};
@@ -113,7 +115,7 @@ int main()
             fondo1(fondos[fondo_inicial]);
 
             corazones_vida(&jugador1);
-            hud_correr(&jugador1);          // nuevo alv
+            hud_correr(&jugador1); // nuevo alv
 
             plataformas_correr(&jugador1); // yoalvaro
             recompensas_correr(&jugador1, fondo_inicial);
@@ -134,8 +136,7 @@ int main()
 
             enemigos_correr(fondo_inicial); // yoalvao
 
-            if (espadaVisible > 0)
-                DrawRectangleRec(jugador1.arma.rango, jugador1.arma.color);
+            dibujar_golpe(&jugador1);
 
             if (lanzaDuracion > 0)
                 DrawRectangleRec(lanza.rango, lanza.color);
@@ -158,6 +159,7 @@ int main()
     UnloadTexture(murc_text);
     UnloadTexture(corazon_rojo);
     UnloadTexture(corazon_oscuro);
+    UnloadTexture(golpe_text);
     CloseWindow();
     return 0;
 }
