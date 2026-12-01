@@ -5,7 +5,15 @@
 // ---------- configuracion ----------
 #define PANTALLA_TIENDA 0 // pantalla donde aparece (0 = la de inicio)
 
-enum { HAB_DASH = 0, HAB_VOLAR, HAB_SANGRE, HAB_CURAR, HAB_FUERZA, NUM_HAB };
+enum
+{
+    HAB_DASH = 0,
+    HAB_VOLAR,
+    HAB_SANGRE,
+    HAB_CURAR,
+    HAB_FUERZA,
+    NUM_HAB
+};
 
 typedef struct Habilidad
 {
@@ -17,11 +25,11 @@ typedef struct Habilidad
 
 // ---------- datos ----------
 static Habilidad habilidades[NUM_HAB] = {
-    {"Dash",            "Impulso rapido hacia adelante (C)",       10, false},
-    {"Murcielago",      "Transformate y vuela (A)",                20, false},
-    {"Lanza sangre",    "Dispara un proyectil de sangre (F)",      30, false},
-    {"Curacion",        "Recupera 3 de vida, cuesta 2 sangre (S)", 40, false},
-    {"Fortalecimiento", "Mas dano 15 seg, cuesta 1 sangre (D)",    50, false}};
+    {"Dash", "Impulso rapido hacia adelante (C)", 10, false},
+    {"Murcielago", "Transformate y vuela (A)", 20, false},
+    {"Lanza sangre", "Dispara un proyectil de sangre (F)", 30, false},
+    {"Curacion", "Recupera 3 de vida, cuesta 2 sangre (S)", 40, false},
+    {"Fortalecimiento", "Mas dano 15 seg, cuesta 1 sangre (D)", 50, false}};
 
 // parada sobre el suelo (suelo en y = 700, 572 + 128 = 700)
 static Rectangle tiendaIcono = {700, 572, 128, 128};
@@ -70,15 +78,15 @@ static void tienda_actualizar(Player *j, int pantalla)
         return;
     }
 
-       if (IsKeyPressed(KEY_DOWN))
+    if (IsKeyPressed(KEY_DOWN))
     {
         tiendaSel = (tiendaSel + 1) % NUM_HAB;
-        sonido_tocar("seleccion");                   // NUEVO
+        sonido_tocar("seleccion"); // NUEVO
     }
     if (IsKeyPressed(KEY_UP))
     {
         tiendaSel = (tiendaSel + NUM_HAB - 1) % NUM_HAB;
-        sonido_tocar("seleccion");                   // NUEVO
+        sonido_tocar("seleccion"); // NUEVO
     }
 
     if (IsKeyPressed(KEY_ENTER))
@@ -88,7 +96,7 @@ static void tienda_actualizar(Player *j, int pantalla)
         {
             j->monedas -= h->precio;
             h->comprada = true;
-            sonido_tocar("seleccion");               // NUEVO
+            sonido_tocar("seleccion"); // NUEVO
         }
     }
 
@@ -165,4 +173,81 @@ static void tienda_dibujar_menu(Player *j)
 
     DrawText("ARRIBA/ABAJO: elegir   ENTER: comprar   E: salir",
              (int)panel.x + 30, (int)panel.y + 600, 20, LIGHTGRAY);
+
+             
+}
+
+// RECOMPENSAS: monedas sobre las plataformas del murcielago
+#pragma once
+#include "propiedades.h"
+
+typedef struct Recompensa
+{
+    Rectangle rect;
+    int valor;    // monedas que da
+    int recogida; // 1 si ya la tomaste
+} _recompensa;
+
+// pantalla 0 (plataforma del murcielago: x 1000 a 1220, y 260)
+Recompensa rec0[] = {
+    {{1040, 226, 28, 28}, 10, 0},
+    {{1100, 226, 28, 28}, 10, 0},
+    {{1160, 226, 28, 28}, 10, 0}};
+
+// pantalla 1 (plataforma del murcielago: x 1150 a 1370, y 260)
+Recompensa rec1[] = {
+    {{1190, 226, 28, 28}, 10, 0},
+    {{1250, 226, 28, 28}, 10, 0},
+    {{1310, 226, 28, 28}, 10, 0}};
+
+// pantalla 2 (plataforma del murcielago: x 1500 a 1720, y 200)
+Recompensa rec2[] = {
+    {{1540, 166, 28, 28}, 10, 0},
+    {{1600, 166, 28, 28}, 10, 0},
+    {{1660, 166, 28, 28}, 10, 0}};
+
+// tomar y dibujar las recompensas de una pantalla
+void recompensas_pantalla(Player *j, Recompensa *lista, int cantidad)
+{
+    for (int i = 0; i < cantidad; i++)
+    {
+        if (lista[i].recogida == 0)
+        {
+            if (CheckCollisionRecs(j->rec, lista[i].rect))
+            {
+                j->monedas += lista[i].valor;
+                lista[i].recogida = 1;
+                sonido_tocar("seleccion");
+            }
+            else
+            {
+                int cx = (int)(lista[i].rect.x + lista[i].rect.width / 2);
+                int cy = (int)(lista[i].rect.y + lista[i].rect.height / 2);
+                DrawCircle(cx, cy, 14, GOLD);
+                DrawCircle(cx, cy, 9, YELLOW);
+            }
+        }
+    }
+}
+
+// una sola funcion para toda la libreria
+void recompensas_correr(Player *j, int pantalla)
+{
+    if (pantalla == 0)
+        recompensas_pantalla(j, rec0, sizeof(rec0) / sizeof(rec0[0]));
+    if (pantalla == 1)
+        recompensas_pantalla(j, rec1, sizeof(rec1) / sizeof(rec1[0]));
+    if (pantalla == 2)
+        recompensas_pantalla(j, rec2, sizeof(rec2) / sizeof(rec2[0]));
+}
+
+// vuelve a poner todas las monedas (para cuando se reinicie la partida)
+void recompensas_reiniciar()
+{
+    for (int i = 0; i < (int)(sizeof(rec0) / sizeof(rec0[0])); i++)
+        rec0[i].recogida = 0;
+    for (int i = 0; i < (int)(sizeof(rec1) / sizeof(rec1[0])); i++)
+        rec1[i].recogida = 0;
+    for (int i = 0; i < (int)(sizeof(rec2) / sizeof(rec2[0])); i++)
+        rec2[i].recogida = 0;
 }

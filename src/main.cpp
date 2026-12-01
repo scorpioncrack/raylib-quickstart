@@ -2,6 +2,7 @@
 #include "visuales.h"
 #include "plataf.h"
 #include "enemigos.h"
+#include "hud.h" //alv
 #include "menu.h"
 #include "sonido.h"
 
@@ -112,8 +113,10 @@ int main()
             fondo1(fondos[fondo_inicial]);
 
             corazones_vida(&jugador1);
+            hud_correr(&jugador1);          // nuevo alv
 
             plataformas_correr(&jugador1); // yoalvaro
+            recompensas_correr(&jugador1, fondo_inicial);
 
             tienda_dibujar_icono(&jugador1, fondo_inicial);
 

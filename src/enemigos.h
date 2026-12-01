@@ -16,7 +16,7 @@
 // Para agregar otro enemigo: pon su archivo en la pantalla que corresponda.
 static const char *eneArchivo[ENE_PANTALLAS] = {
     "enemigos/enemigo1.png", // pantalla 0
-    NULL,                    // pantalla 1
+    "enemigos/enemigo2.png", // pantalla 1
     NULL};                   // pantalla 2
 
 static Texture2D eneTex[ENE_PANTALLAS] = {};
