@@ -73,7 +73,7 @@ static void tienda_actualizar(Player *j, int pantalla)
     {
         if (tienda_cerca(j, pantalla))
         {
-            if (IsKeyPressed(KEY_E))
+            if (IsKeyPressed(KEY_E) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1))
             {
                 tiendaAbierta = true;
                 tiendaSel = 0;
@@ -82,18 +82,18 @@ static void tienda_actualizar(Player *j, int pantalla)
         return;
     }
 
-    if (IsKeyPressed(KEY_DOWN))
+    if (IsKeyPressed(KEY_DOWN) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN))
     {
         tiendaSel = (tiendaSel + 1) % NUM_HAB;
         sonido_tocar("seleccion"); // NUEVO
     }
-    if (IsKeyPressed(KEY_UP))
+    if (IsKeyPressed(KEY_UP) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP))
     {
         tiendaSel = (tiendaSel + NUM_HAB - 1) % NUM_HAB;
         sonido_tocar("seleccion"); // NUEVO
     }
 
-    if (IsKeyPressed(KEY_ENTER))
+    if (IsKeyPressed(KEY_ENTER) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN))
     {
         Habilidad *h = &habilidades[tiendaSel];
         if (!h->comprada)
@@ -107,9 +107,9 @@ static void tienda_actualizar(Player *j, int pantalla)
         }
     }
 
-    if (IsKeyPressed(KEY_E))
+    if (IsKeyPressed(KEY_E) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1))
         tiendaAbierta = false;
-    if (IsKeyPressed(KEY_BACKSPACE))
+    if (IsKeyPressed(KEY_ESCAPE) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT))
         tiendaAbierta = false;
 }
 

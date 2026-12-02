@@ -50,12 +50,14 @@ Texture2D eneTex[NUM_FONDOS];
 float tmu = 0.0f;
 int fmu = 0;
 
+
 // menu
 enum
 {
     ESTADO_MENU,
     ESTADO_JUEGO,
-    ESTADO_OPCIONES
+    ESTADO_OPCIONES,
+    ESTADO_GAMEOVER // <--- NUEVO
 };
 enum
 {
@@ -68,6 +70,7 @@ int estado = ESTADO_MENU;
 bool salir = false;
 bool partidaIniciada = false;
 int menuSel = 0;
+int gameOverSel = 0; // <--- NUEVO (0 = Reintentar, 1 = Menu principal)
 
 // ====================== CARGA / DESCARGA ======================
 static void filtro(Texture2D tex, int tipo)
@@ -679,4 +682,87 @@ void juego_dibujar()
     }
 
     tienda_dibujar_menu(&jugador1);
+}
+
+// ====================== GAME OVER ======================
+void partida_reiniciar()
+{
+    // Reiniciar jugador
+    jugador1.pos = {X, Y};
+    jugador1.rec = {X, Y, 64.0F, 64.0F};
+    jugador1.velX = 0;
+    jugador1.velY = 0;
+    jugador1.saltar = 1;
+    jugador1.vida = VIDA_MAX;
+    jugador1.estado = 1;
+    jugador1.invul = 0;
+    jugador1.volar = false;
+    jugador1.sangre = 0;
+    jugador1.monedas = 0;
+    jugador1.dir = 1;
+
+    // Reiniciar tienda y monedas del mapa
+    for (int i = 0; i < NUM_HAB; i++)
+        habilidades[i].comprada = false;
+    recompensas_reiniciar();
+
+    // Reiniciar enemigos de todas las pantallas
+    ene0[0].base.vida = 20; ene0[0].estado = 1; ene0[0].base.pos = {800, 652}; ene0[0].base.rec.x = 800; ene0[0].base.rec.y = 652;
+    ene0[1].base.vida = 15; ene0[1].estado = 1; ene0[1].base.pos = {300, 652}; ene0[1].base.rec.x = 300; ene0[1].base.rec.y = 652;
+    ene1[0].base.vida = 10; ene1[0].estado = 1; ene1[0].base.pos = {900, 652}; ene1[0].base.rec.x = 900; ene1[0].base.rec.y = 652;
+    ene2[0].base.vida = 30; ene2[0].estado = 1; ene2[0].base.pos = {1000, 652}; ene2[0].base.rec.x = 1000; ene2[0].base.rec.y = 652;
+
+    // Volver a la pantalla inicial
+    fondo_inicial = 0;
+    cargar(0);
+}
+
+void gameover_actualizar()
+{
+    if (ir_abj() || ir_arr())
+    {
+        gameOverSel = (gameOverSel + 1) % 2;
+        sonido_tocar("seleccion");
+    }
+
+    if (ir_ok())
+    {
+        sonido_tocar("seleccion");
+        partida_reiniciar();
+
+        if (gameOverSel == 0)
+        {
+            estado = ESTADO_JUEGO;
+        }
+        else
+        {
+            partidaIniciada = false;
+            menuSel = 0;
+            estado = ESTADO_MENU;
+        }
+    }
+}
+
+void gameover_dibujar()
+{
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+
+    // Fondo congelado de la escena donde moriste + filtro oscuro rojizo
+    juego_dibujar();
+    DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.75F));
+
+    texto_centrado("GAME OVER", sh / 4, 120, RED);
+
+    const char *txt[2] = {"Reintentar", "Menu Principal"};
+    for (int i = 0; i < 2; i++)
+    {
+        int y = sh / 2 + i * 90;
+        if (i == gameOverSel)
+            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, GOLD);
+        else
+            texto_centrado(txt[i], y, 50, WHITE);
+    }
+
+    texto_centrado("ARRIBA/ABAJO: elegir     ENTER: aceptar", sh - 80, 24, LIGHTGRAY);
 }
