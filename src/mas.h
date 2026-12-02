@@ -112,7 +112,6 @@ static void tienda_actualizar(Player *j, int pantalla)
     if (IsKeyPressed(KEY_ESCAPE) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT))
         tiendaAbierta = false;
 }
-
 // ---------- dibujo ----------
 static void tienda_dibujar_icono(Player *j, int pantalla)
 {

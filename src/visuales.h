@@ -634,7 +634,7 @@ void opciones_dibujar()
         "Murcielago: A / Start",
         "Curacion: S / Cruceta abajo",
         "Fortalecimiento: D / Cruceta arriba",
-        "Tienda: E",
+        "Tienda: E / R2 o RT",
         "Pausa: ESC"};
     int tot = sizeof(lin) / sizeof(lin[0]);
 
