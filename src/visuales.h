@@ -665,8 +665,6 @@ void menu_dibujar()
     fondo1(fondos[0]);
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.5F));
 
-    texto_centrado("THE ABYSS", sh / 4, 120, GOLD);
-
     const char *txt[NUM_OPC] = {"Jugar", "Opciones", "Salir"};
     if (partidaIniciada)
         txt[OPC_JUGAR] = "Continuar";
