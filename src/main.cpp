@@ -23,13 +23,11 @@ int main()
         sonido_actualizar();
 
         // musica segun el estado (si ya suena esa, no se reinicia)
+        // musica segun el estado
         if (estado == ESTADO_JUEGO)
-        {
-            if (jugador1.vida > 0)
-                musica_tocar("cueva");
-            else
-                musica_parar();
-        }
+            musica_tocar("cueva");
+        else if (estado == ESTADO_GAMEOVER)
+            musica_parar();
         else
             musica_tocar("menu");
 
@@ -41,8 +39,19 @@ int main()
         case ESTADO_OPCIONES:
             opciones_actualizar();
             break;
+        case ESTADO_GAMEOVER: // <--- NUEVO
+            gameover_actualizar();
+            break;
         case ESTADO_JUEGO:
         {
+            // Si se queda sin vidas, mandar a Game Over
+            if (jugador1.vida <= 0)
+            {
+                gameOverSel = 0;
+                estado = ESTADO_GAMEOVER;
+                break;
+            }
+
             bool paus = false;
             if (IsKeyPressed(KEY_ESCAPE))
             {
@@ -81,6 +90,9 @@ int main()
             break;
         case ESTADO_JUEGO:
             juego_dibujar();
+            break;
+        case ESTADO_GAMEOVER: // <--- NUEVO
+            gameover_dibujar();
             break;
         }
 
