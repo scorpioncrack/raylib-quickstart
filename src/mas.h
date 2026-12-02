@@ -31,8 +31,9 @@ static Habilidad habilidades[NUM_HAB] = {
     {"Curacion", "Recupera 3 de vida, cuesta 2 sangre (S)", 40, false},
     {"Fortalecimiento", "Mas dano 15 seg, cuesta 1 sangre (D)", 50, false}};
 
-// parada sobre el suelo (suelo en y = 700, 572 + 128 = 700)
-static Rectangle tiendaIcono = {700, 572, 128, 128};
+// Ejemplo para ventana de 800px de ancho con 20px de margen:
+// X = 800 (ancho) - 128 (icono) - 20 (margen) = 652
+static Rectangle tiendaIcono = {1720, 15, 180, 180};
 static Texture2D tiendaTex = {0};
 static bool tiendaAbierta = false;
 static int tiendaSel = 0;
@@ -40,7 +41,7 @@ static int tiendaSel = 0;
 // ---------- carga / descarga ----------
 static void tienda_cargar()
 {
-    tiendaTex = LoadTexture("tienda.png"); // si no existe, se dibuja un cuadro dorado
+    tiendaTex = LoadTexture("logo_tienda.png"); 
 }
 
 static void tienda_descargar()
@@ -60,24 +61,15 @@ static bool tienda_tiene(int hab)
     return habilidades[hab].comprada;
 }
 
-static bool tienda_cerca(Player *j, int pantalla)
-{
-    if (pantalla != PANTALLA_TIENDA)
-        return false;
-    return CheckCollisionRecs(j->rec, tiendaIcono);
-}
-
 static void tienda_actualizar(Player *j, int pantalla)
 {
     if (!tiendaAbierta)
     {
-        if (tienda_cerca(j, pantalla))
+        // Ya no verifica colisión ni pantalla; abre directo al presionar E o R1
+        if (IsKeyPressed(KEY_E) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1))
         {
-            if (IsKeyPressed(KEY_E) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1))
-            {
-                tiendaAbierta = true;
-                tiendaSel = 0;
-            }
+            tiendaAbierta = true;
+            tiendaSel = 0;
         }
         return;
     }
@@ -85,12 +77,12 @@ static void tienda_actualizar(Player *j, int pantalla)
     if (IsKeyPressed(KEY_DOWN) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN))
     {
         tiendaSel = (tiendaSel + 1) % NUM_HAB;
-        sonido_tocar("seleccion"); // NUEVO
+        sonido_tocar("seleccion");
     }
     if (IsKeyPressed(KEY_UP) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP))
     {
         tiendaSel = (tiendaSel + NUM_HAB - 1) % NUM_HAB;
-        sonido_tocar("seleccion"); // NUEVO
+        sonido_tocar("seleccion");
     }
 
     if (IsKeyPressed(KEY_ENTER) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN))
@@ -121,14 +113,7 @@ static void tienda_dibujar_icono(Player *j, int pantalla)
     if (tiendaTex.id != 0)
         DrawTexturePro(tiendaTex, {0, 0, (float)tiendaTex.width, (float)tiendaTex.height},
                        tiendaIcono, Vector2{0, 0}, 0.0f, WHITE);
-    else
-        DrawRectangleRec(tiendaIcono, GOLD); // marcador temporal
 
-    if (tienda_cerca(j, pantalla))
-    {
-        if (!tiendaAbierta)
-            DrawText("E: Entrar", (int)tiendaIcono.x, (int)tiendaIcono.y - 30, 24, WHITE);
-    }
 }
 
 static void tienda_dibujar_menu(Player *j)

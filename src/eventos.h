@@ -13,7 +13,12 @@ int fondo_inicial = 0;
 Objeto areas[2];
 
 // variables del jugador que usan act_jug y el dibujado del main
+
 float timer = 100.0F, espadaVisible = 0.0F, dashEspera = 0.0F, dashDuracion = 0.0F, lanzaDuracion = 0.0F;
+float tiempoMurcielago = 0.0F;
+const float MURCIELAGO_DURACION = 8.0F; // Segundos que dura convertido en murcielago
+float recargaMurcielago = 0.0F;
+const float MURCIELAGO_RECARGA = 10.0F; // Segundos que tarda en volver a usarse
 float fortalecimientoDuracion = 0.0F;
 float danoExtra = 1.0F;
 int lanzaDir = 1; // direccion en la que va la lanza (se fija al lanzarla)
@@ -88,24 +93,50 @@ void act_jug(Player *entidad)
     }
 
     // activar / desactivar vuelo (bloqueado hasta comprarlo en la tienda)
-    if (tienda_tiene(HAB_VOLAR))
+    // activar / desactivar vuelo con limite de tiempo
+   if (tienda_tiene(HAB_VOLAR))
     {
         if (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_RIGHT) || IsKeyPressed(KEY_A))
         {
-            entidad->volar = !entidad->volar;
-            if (entidad->volar)
+            if (!entidad->volar && recargaMurcielago <= 0.0F)
             {
-                // caja baja de 64 a 40, los pies quedan en el mismo lugar
+                entidad->volar = true;
+                tiempoMurcielago = MURCIELAGO_DURACION;
                 entidad->pos.y += 24;
                 entidad->rec.height = 40;
+                entidad->rec.y = entidad->pos.y;
             }
-            else
+            else if (entidad->volar) // Si cancela manualmente, inicia los 10s de recarga
             {
+                entidad->volar = false;
+                tiempoMurcielago = 0.0F;
+                recargaMurcielago = MURCIELAGO_RECARGA;
                 entidad->pos.y -= 24;
                 entidad->rec.height = 64;
+                entidad->rec.y = entidad->pos.y;
             }
+        }
+    }
+
+    // controlar tiempo de vuelo y tiempo de recarga
+    if (entidad->volar)
+    {
+        tiempoMurcielago -= GetFrameTime();
+        if (tiempoMurcielago <= 0.0F)
+        {
+            tiempoMurcielago = 0.0F;
+            entidad->volar = false;
+            recargaMurcielago = MURCIELAGO_RECARGA; // Empiezan los 10 seg de espera
+            entidad->pos.y -= 24;
+            entidad->rec.height = 64;
             entidad->rec.y = entidad->pos.y;
         }
+    }
+    else if (recargaMurcielago > 0.0F)
+    {
+        recargaMurcielago -= GetFrameTime();
+        if (recargaMurcielago < 0.0F)
+            recargaMurcielago = 0.0F;
     }
 
     if (ejeX < -0.3F || IsKeyDown(KEY_LEFT))
@@ -205,7 +236,7 @@ void act_jug(Player *entidad)
             sonido_tocar("espada"); // NUEVO
         }
     }
-     if (balaDuracion > 0)
+    if (balaDuracion > 0)
     {
         bala_enemiga(entidad);
     }
@@ -330,10 +361,9 @@ void dash(Player *entidad)
 
 void lanza_sangre()
 {
-    
+
     lanza.rango.x += lanzaDir * VEL_LANZA;
 
-    
     for (int i = 0; i < numObjetos; i++)
     {
         if (escenario[i].blocking && CheckCollisionRecs(lanza.rango, escenario[i].rect))
@@ -343,7 +373,6 @@ void lanza_sangre()
         }
     }
 
-    
     for (int i = 0; i < numEnemigos; i++)
     {
         Enemigo *enemigo = &lista_enemigos[i];

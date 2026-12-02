@@ -38,8 +38,10 @@ enum
 #define ENE_VER_CAJA 0 // 1 = dibuja la caja de colision
 
 // ====================== DATOS ======================
+// ====================== DATOS ======================
 Texture2D texJug, texMur, platTex;
 Texture2D corazon_rojo, corazon_oscuro, golpe_text;
+Texture2D frascoMurcTex; // <--- AGREGA ESTA LÍNEA AQUÍ
 
 // una hoja por pantalla (el orden es el de fondos)
 static const char *eneArc[NUM_FONDOS] = {"enemigos/enemigo1.png", "enemigos/enemigo2.png", "enemigos/enemigo3.png"};
@@ -49,7 +51,6 @@ Texture2D eneTex[NUM_FONDOS];
 
 float tmu = 0.0f;
 int fmu = 0;
-
 
 // menu
 enum
@@ -91,6 +92,8 @@ void visuales_cargar()
     corazon_oscuro = LoadTexture("vida/vida_vacia.png");
     golpe_text = LoadTexture("efectos/golpe.png");
     platTex = LoadTexture("plataforma.png");
+    frascoMurcTex = LoadTexture("frasco_murcielago.png");
+    filtro(frascoMurcTex, TEXTURE_FILTER_POINT);
 
     filtro(texJug, TEXTURE_FILTER_BILINEAR);
     filtro(texMur, TEXTURE_FILTER_BILINEAR);
@@ -242,6 +245,42 @@ void hud_sangre(Player *j)
     }
 }
 
+void hud_frasco_murcielago(Player *j)
+{
+    if (!tienda_tiene(HAB_VOLAR) || frascoMurcTex.id == 0)
+        return;
+
+    int totalFrames = 5;
+    float anchoFrame = (float)frascoMurcTex.width / totalFrames;
+    float altoFrame = (float)frascoMurcTex.height;
+
+    float porcentaje = 1.0F; // Por defecto lleno (listo para usarse)
+    if (j->volar)
+    {
+        // Mientras vuela: baja de 1.0 (lleno) a 0.0 (vacio)
+        porcentaje = tiempoMurcielago / MURCIELAGO_DURACION;
+    }
+    else if (recargaMurcielago > 0.0F)
+    {
+        // Mientras recarga los 10s: sube de 0.0 (vacio) a 1.0 (lleno)
+        porcentaje = 1.0F - (recargaMurcielago / MURCIELAGO_RECARGA);
+    }
+
+    int frame = (int)((1.0F - porcentaje) * (totalFrames - 1));
+    if (frame < 0) frame = 0;
+    if (frame >= totalFrames) frame = totalFrames - 1;
+
+    float recorteY = altoFrame * 0.32F;
+    float altoUtil = altoFrame * 0.36F;
+    Rectangle ori = { frame * anchoFrame, recorteY, anchoFrame, altoUtil };
+
+    float h = 85.0F;
+    float w = anchoFrame * (h / altoUtil);
+    Rectangle des = { (float)HUD_X, (float)(HUD_Y + 125), w, h };
+
+    DrawTexturePro(frascoMurcTex, ori, des, Vector2{0, 0}, 0.0F, WHITE);
+}
+
 void hud_monedas(Player *j)
 {
     int y = HUD_Y + 80;
@@ -253,6 +292,7 @@ void hud_correr(Player *j)
 {
     hud_sangre(j);
     hud_monedas(j);
+    hud_frasco_murcielago(j);
 }
 
 // ====================== PLATAFORMAS ======================
@@ -648,11 +688,8 @@ void opciones_dibujar()
 void juego_dibujar()
 {
     fondo1(fondos[fondo_inicial]);
-    corazones_vida(&jugador1);
-    hud_correr(&jugador1);
     plataformas_correr(&jugador1);
     recompensas_correr(&jugador1, fondo_inicial);
-    tienda_dibujar_icono(&jugador1, fondo_inicial);
 
     // parpadeo mientras es invulnerable
     Color tin = WHITE;
@@ -681,9 +718,13 @@ void juego_dibujar()
         DrawCircle(cx, cy, 6, RED);
     }
 
+    // HUD siempre encima de todo el escenario
+    corazones_vida(&jugador1);
+    hud_correr(&jugador1);
+    tienda_dibujar_icono(&jugador1, fondo_inicial);
+
     tienda_dibujar_menu(&jugador1);
 }
-
 // ====================== GAME OVER ======================
 void partida_reiniciar()
 {
@@ -707,10 +748,26 @@ void partida_reiniciar()
     recompensas_reiniciar();
 
     // Reiniciar enemigos de todas las pantallas
-    ene0[0].base.vida = 20; ene0[0].estado = 1; ene0[0].base.pos = {800, 652}; ene0[0].base.rec.x = 800; ene0[0].base.rec.y = 652;
-    ene0[1].base.vida = 15; ene0[1].estado = 1; ene0[1].base.pos = {300, 652}; ene0[1].base.rec.x = 300; ene0[1].base.rec.y = 652;
-    ene1[0].base.vida = 10; ene1[0].estado = 1; ene1[0].base.pos = {900, 652}; ene1[0].base.rec.x = 900; ene1[0].base.rec.y = 652;
-    ene2[0].base.vida = 30; ene2[0].estado = 1; ene2[0].base.pos = {1000, 652}; ene2[0].base.rec.x = 1000; ene2[0].base.rec.y = 652;
+    ene0[0].base.vida = 20;
+    ene0[0].estado = 1;
+    ene0[0].base.pos = {800, 652};
+    ene0[0].base.rec.x = 800;
+    ene0[0].base.rec.y = 652;
+    ene0[1].base.vida = 15;
+    ene0[1].estado = 1;
+    ene0[1].base.pos = {300, 652};
+    ene0[1].base.rec.x = 300;
+    ene0[1].base.rec.y = 652;
+    ene1[0].base.vida = 10;
+    ene1[0].estado = 1;
+    ene1[0].base.pos = {900, 652};
+    ene1[0].base.rec.x = 900;
+    ene1[0].base.rec.y = 652;
+    ene2[0].base.vida = 30;
+    ene2[0].estado = 1;
+    ene2[0].base.pos = {1000, 652};
+    ene2[0].base.rec.x = 1000;
+    ene2[0].base.rec.y = 652;
 
     // Volver a la pantalla inicial
     fondo_inicial = 0;
@@ -766,3 +823,4 @@ void gameover_dibujar()
 
     texto_centrado("ARRIBA/ABAJO: elegir     ENTER: aceptar", sh - 80, 24, LIGHTGRAY);
 }
+
