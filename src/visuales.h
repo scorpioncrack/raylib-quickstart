@@ -38,10 +38,10 @@ enum
 #define ENE_VER_CAJA 0 // 1 = dibuja la caja de colision
 
 // ====================== DATOS ======================
-// ====================== DATOS ======================
 Texture2D texJug, texMur, platTex;
 Texture2D corazon_rojo, corazon_oscuro, golpe_text;
 Texture2D frascoMurcTex; // <--- AGREGA ESTA LÍNEA AQUÍ
+Texture2D lanza_text;
 
 // una hoja por pantalla (el orden es el de fondos)
 static const char *eneArc[NUM_FONDOS] = {"enemigos/enemigo1.png", "enemigos/enemigo2.png", "enemigos/enemigo3.png"};
@@ -93,8 +93,10 @@ void visuales_cargar()
     golpe_text = LoadTexture("efectos/golpe.png");
     platTex = LoadTexture("plataforma.png");
     frascoMurcTex = LoadTexture("frasco_murcielago.png");
-    filtro(frascoMurcTex, TEXTURE_FILTER_POINT);
+    lanza_text = LoadTexture("efectos/lanza.png");
 
+    filtro(lanza_text, TEXTURE_FILTER_POINT);
+    filtro(frascoMurcTex, TEXTURE_FILTER_POINT);
     filtro(texJug, TEXTURE_FILTER_BILINEAR);
     filtro(texMur, TEXTURE_FILTER_BILINEAR);
     filtro(golpe_text, TEXTURE_FILTER_POINT);
@@ -510,6 +512,37 @@ void dibujar_golpe(Player *j)
     Rectangle des = {x, cy - h / 2, w, h};
     DrawTexturePro(golpe_text, ori, des, Vector2{0, 0}, 0.0f, WHITE);
 }
+void dibujar_lanza()
+{
+    if (lanzaDuracion <= 0 || lanza_text.id == 0)
+        return;
+
+    int cuadros = 4;
+    // Cicla la animacion de los 4 cuadros mientras viaja
+    int cua = ((int)(GetTime() * 16.0F)) % cuadros;
+
+    float anc = lanza_text.width / (float)cuadros;
+    float alt = (float)lanza_text.height;
+
+    // Recorta el aire transparente arriba y abajo para quedarse solo con el proyectil (26% central)
+    float recorteY = alt * 0.34F;
+    float altoUtil = alt * 0.26F;
+
+    float anO = (lanzaDir < 0) ? -anc : anc; // Voltea horizontalmente si dispara a la izquierda
+
+    // Tamano normal en pantalla: 32 px de alto (la mitad de la altura del vampiro)
+    float h = 32.0F;
+    float w = anc * (h / altoUtil);
+
+    Rectangle ori = { cua * anc, recorteY, anO, altoUtil };
+    Rectangle des = {
+        lanza.rango.x + lanza.rango.width / 2.0F - w / 2.0F,
+        lanza.rango.y + lanza.rango.height / 2.0F - h / 2.0F,
+        w, h
+    };
+
+    DrawTexturePro(lanza_text, ori, des, Vector2{0, 0}, 0.0F, WHITE);
+}
 
 // ====================== ENEMIGOS ======================
 static void enemigos_dibujar_uno(Enemigo *e, int ind, int pan)
@@ -709,9 +742,8 @@ void juego_dibujar()
     enemigos_dibujar(fondo_inicial);
     dibujar_golpe(&jugador1);
 
-    if (lanzaDuracion > 0)
-        DrawRectangleRec(lanza.rango, lanza.color);
-
+    dibujar_lanza();
+    
     if (balaDuracion > 0)
     {
         int cx = (int)(bala.rango.x + bala.rango.width / 2);
