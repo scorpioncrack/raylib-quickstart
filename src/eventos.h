@@ -94,7 +94,7 @@ void act_jug(Player *entidad)
 
     // activar / desactivar vuelo (bloqueado hasta comprarlo en la tienda)
     // activar / desactivar vuelo con limite de tiempo
-   if (tienda_tiene(HAB_VOLAR))
+    if (tienda_tiene(HAB_VOLAR))
     {
         if (IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_RIGHT) || IsKeyPressed(KEY_A))
         {
@@ -382,6 +382,12 @@ void lanza_sangre()
             {
                 enemigo->base.vida -= (int)roundf(lanza.dano * danoExtra);
                 sonido_tocar("golpe");
+
+                // --- NUEVO: RETROCESO CON LANZA ---
+                enemigo->base.invul = 0.18F;
+                enemigo->base.velX = lanzaDir * 8.0F;
+                enemigo->base.velY = -3.0F;
+
                 jugador1.monedas += MONEDAS_GOLPE; // NUEVO
                 if (enemigo->base.vida <= 0)
                 {
@@ -442,6 +448,12 @@ void impacto(Player *jugador, Enemigo *enemigo)
 
             enemigo->base.vida -= (int)roundf(danio * danoExtra);
             sonido_tocar("golpe");
+
+            // --- NUEVO: RETROCESO AL RECIBIR GOLPE ---
+            // --- RETROCESO AL RECIBIR GOLPE ---
+            enemigo->base.invul = 0.18F;              // 1. Baja el tiempo (antes era 0.20F)
+            enemigo->base.velX = jugador->dir * 8.0F; // 2. Baja la fuerza horizontal (antes era 12.0F)
+            enemigo->base.velY = -3.0F;               // 3. Baja el saltito (antes era -4.0F, o pon 0.0F para que no brinquen)
             if (enemigo->base.vida <= 0)
             {
                 enemigo->estado = 0;
@@ -450,7 +462,6 @@ void impacto(Player *jugador, Enemigo *enemigo)
         }
     }
 }
-
 void enemigo_ataque(Player &jugador)
 {
     bool golpeado = false;
@@ -513,20 +524,48 @@ void patrulla()
             }
             else
             {
-                if (enemigo->desplazado >= enemigo->distancia)
+                // Si esta en retroceso por un golpe, solo movemos y restamos tiempo
+                if (enemigo->base.invul > 0)
                 {
-                    enemigo->base.dir *= -1;
-                    enemigo->desplazado = 0;
+                    enemigo->base.invul -= GetFrameTime();
+                    movimiento(&enemigo->base);
+                    continue; // Salta la persecucion hasta que termine el retroceso
                 }
 
-                enemigo->base.velX = enemigo->base.dir * enemigo->velocidad;
+                float difX = jugador1.pos.x - enemigo->base.pos.x;
+                float difY = jugador1.pos.y - enemigo->base.pos.y;
+
+                // Rango de deteccion
+                if (fabsf(difX) < 500.0F && fabsf(difY) < 350.0F && fabsf(difX) > 5.0F)
+                {
+                    enemigo->base.dir = (difX > 0) ? 1 : -1;
+                    enemigo->base.velX = enemigo->base.dir * enemigo->velocidad;
+
+                    // 1. Saltar si el jugador esta arriba y cerca en horizontal
+                    if (difY < -40.0F && fabsf(difX) < 220.0F && enemigo->base.saltar == 1)
+                    {
+                        enemigo->base.saltar = 0;
+                        enemigo->base.velY = -SALTO;
+                    }
+                }
+                else
+                {
+                    enemigo->base.velX = 0;
+                }
+
+                float xAntes = enemigo->base.pos.x;
                 movimiento(&enemigo->base);
-                enemigo->desplazado += fabsf(enemigo->base.velX);
+
+                // 2. Si choco con un escalon/plataforma, salta
+                if (enemigo->base.velX != 0 && fabsf(enemigo->base.pos.x - xAntes) < 0.5F && enemigo->base.saltar == 1)
+                {
+                    enemigo->base.saltar = 0;
+                    enemigo->base.velY = -SALTO;
+                }
             }
         }
     }
 }
-
 // el cazador no se mueve, mira al jugador y dispara
 void cazador(Enemigo *enemigo)
 {

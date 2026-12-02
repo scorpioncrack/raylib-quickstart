@@ -44,6 +44,7 @@ static void tienda_cargar()
     tiendaTex = LoadTexture("logo_tienda.png"); 
 }
 
+
 static void tienda_descargar()
 {
     if (tiendaTex.id != 0)
@@ -61,12 +62,21 @@ static bool tienda_tiene(int hab)
     return habilidades[hab].comprada;
 }
 
+static bool tienda_cerca(Player *j, int pantalla)
+{
+    return CheckCollisionRecs(j->rec, tiendaIcono);
+}
+
+
 static void tienda_actualizar(Player *j, int pantalla)
 {
     if (!tiendaAbierta)
     {
-        // Ya no verifica colisión ni pantalla; abre directo al presionar E o R1
-        if (IsKeyPressed(KEY_E) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1))
+        // Abrir con la tecla E desde cualquier lugar, o haciendo clic en el icono
+        bool clicEnIcono = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+                           CheckCollisionPointRec(GetMousePosition(), tiendaIcono);
+
+        if (IsKeyPressed(KEY_E) || clicEnIcono)
         {
             tiendaAbierta = true;
             tiendaSel = 0;
@@ -74,18 +84,18 @@ static void tienda_actualizar(Player *j, int pantalla)
         return;
     }
 
-    if (IsKeyPressed(KEY_DOWN) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN))
+    if (IsKeyPressed(KEY_DOWN))
     {
         tiendaSel = (tiendaSel + 1) % NUM_HAB;
         sonido_tocar("seleccion");
     }
-    if (IsKeyPressed(KEY_UP) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP))
+    if (IsKeyPressed(KEY_UP))
     {
         tiendaSel = (tiendaSel + NUM_HAB - 1) % NUM_HAB;
         sonido_tocar("seleccion");
     }
 
-    if (IsKeyPressed(KEY_ENTER) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN))
+    if (IsKeyPressed(KEY_ENTER))
     {
         Habilidad *h = &habilidades[tiendaSel];
         if (!h->comprada)
@@ -99,22 +109,27 @@ static void tienda_actualizar(Player *j, int pantalla)
         }
     }
 
-    if (IsKeyPressed(KEY_E) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_1))
-        tiendaAbierta = false;
-    if (IsKeyPressed(KEY_ESCAPE) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_MIDDLE_LEFT))
+    if (IsKeyPressed(KEY_E) || IsKeyPressed(KEY_BACKSPACE))
         tiendaAbierta = false;
 }
+
 // ---------- dibujo ----------
 static void tienda_dibujar_icono(Player *j, int pantalla)
 {
-    if (pantalla != PANTALLA_TIENDA)
-        return;
-
+    // Ya no tiene el if (pantalla != PANTALLA_TIENDA), asi que sale en todas
     if (tiendaTex.id != 0)
+    {
         DrawTexturePro(tiendaTex, {0, 0, (float)tiendaTex.width, (float)tiendaTex.height},
                        tiendaIcono, Vector2{0, 0}, 0.0f, WHITE);
+    }
+    else
+    {
+        DrawRectangleRec(tiendaIcono, GOLD);
+    }
 
-}
+    // Texto de ayuda debajo del icono para que el jugador sepa que tecla usar
+    DrawText("  [E] Tienda", (int)tiendaIcono.x + 25, (int)(tiendaIcono.y + tiendaIcono.height) + 5, 22, WHITE);
+} 
 
 static void tienda_dibujar_menu(Player *j)
 {
