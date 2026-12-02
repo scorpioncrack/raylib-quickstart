@@ -57,7 +57,6 @@ void act_jug(Player *entidad)
     dashDuracion -= GetFrameTime();
     lanzaDuracion -= GetFrameTime();
     fortalecimientoDuracion -= GetFrameTime();
-    fortalecimientoDuracion -= GetFrameTime();
     balaDuracion -= GetFrameTime();
 
     // entradas del control (la animacion la maneja actualizar_animacion)
