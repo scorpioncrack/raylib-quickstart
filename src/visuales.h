@@ -21,7 +21,7 @@ enum
 // golpe de espada
 #define GOLPE_CUADROS 4
 #define GOLPE_DURACION 0.15F // igual que espadaVisible en act_jug
-#define GOLPE_ESCALA 3.0F
+#define GOLPE_ESCALA 4.5F
 
 // HUD (debajo de los corazones)
 #define HUD_X 20
@@ -267,16 +267,18 @@ void hud_frasco_murcielago(Player *j)
     }
 
     int frame = (int)((1.0F - porcentaje) * (totalFrames - 1));
-    if (frame < 0) frame = 0;
-    if (frame >= totalFrames) frame = totalFrames - 1;
+    if (frame < 0)
+        frame = 0;
+    if (frame >= totalFrames)
+        frame = totalFrames - 1;
 
     float recorteY = altoFrame * 0.32F;
     float altoUtil = altoFrame * 0.36F;
-    Rectangle ori = { frame * anchoFrame, recorteY, anchoFrame, altoUtil };
+    Rectangle ori = {frame * anchoFrame, recorteY, anchoFrame, altoUtil};
 
     float h = 85.0F;
     float w = anchoFrame * (h / altoUtil);
-    Rectangle des = { (float)HUD_X, (float)(HUD_Y + 125), w, h };
+    Rectangle des = {(float)HUD_X, (float)(HUD_Y + 125), w, h};
 
     DrawTexturePro(frascoMurcTex, ori, des, Vector2{0, 0}, 0.0F, WHITE);
 }
@@ -823,4 +825,3 @@ void gameover_dibujar()
 
     texto_centrado("ARRIBA/ABAJO: elegir     ENTER: aceptar", sh - 80, 24, LIGHTGRAY);
 }
-
