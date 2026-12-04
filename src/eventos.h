@@ -3,7 +3,7 @@
 #include "propiedades.h"
 #include "mas.h" // libreria de la tienda (HAB_VOLAR, HAB_DASH, HAB_SANGRE, tienda_tiene)
 #include <cmath> // fabsf
-#define NUM_FONDOS 3
+#define NUM_FONDOS 4
 #define ANCHO_PANTALLA 1920
 #define LARGO_pantalla 1080
 

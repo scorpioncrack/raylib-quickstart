@@ -27,6 +27,71 @@
 #define BALA_DURACION 3
 #define DISPARO_ESPERA 2.0F
 #define DISPARO_RANGO 900
+// ====================== CONFIGURACION DEL JEFE ======================
+#define JEFE_VIDA_MAX 120
+#define JEFE_ANCHO 110.0F
+#define JEFE_ALTO 130.0F
+#define JEFE_PISO_Y 716.0F // Altura superior de la plataforma principal de esc3
+
+// Estados del ciclo en bucle (coinciden con las 4 filas del sprite sheet 4x4)
+enum
+{
+    JEFE_SALTO = 0,       // Fila 0: Salto de un lado a otro
+    JEFE_GOLPE_PISO = 1,  // Fila 1: Golpe con espada al piso -> ondas expansivas
+    JEFE_RAYOS_CIELO = 2, // Fila 2: Corte lateral -> rayos caen del cielo
+    JEFE_DESCANSO = 3     // Fila 3: Arrodillado cansado (unico momento vulnerable)
+};
+
+// Duracion en segundos de cada fase del bucle
+#define TIEMPO_SALTO 2.2F
+#define TIEMPO_GOLPE_PISO 3.0F
+#define TIEMPO_RAYOS_CIELO 3.5F
+#define TIEMPO_DESCANSO 4.0F
+
+// Proyectiles morados del jefe
+#define MAX_ONDAS_PISO 2
+#define MAX_RAYOS_CIELO 6
+
+typedef struct
+{
+    Rectangle caja;
+    float velX;
+    bool activa;
+} OndaPiso;
+
+typedef struct
+{
+    Rectangle caja;
+    float aviso;    // Tiempo de advertencia antes de que caiga el rayo
+    float descarga; // Tiempo que el rayo hace dano
+    bool activo;
+} RayoCielo;
+
+typedef struct
+{
+    Rectangle caja;
+    int vida;
+    bool vivo;
+    int mirada; // 1 = derecha, -1 = izquierda
+
+    int estado;
+    float tiempoEstado;
+    int filaAnim;
+    int cuadroAnim;
+    float tiempoAnim;
+    float invul; // Parpadeo al recibir dano
+
+    // Variables de movimiento para el salto
+    float saltoInicioX;
+    float saltoMetaX;
+    bool ataqueHecho;
+} JefeFinal;
+
+JefeFinal jefe;
+OndaPiso ondasPiso[MAX_ONDAS_PISO];
+RayoCielo rayosCielo[MAX_RAYOS_CIELO];
+Texture2D texJefe;
+Texture2D texOndaPiso;
 
 typedef struct Armas
 {
@@ -157,6 +222,14 @@ Objeto esc2[] = {
     {{1500, 200, 220, 30}, 1, BLUE}};
 
 Enemigo ene2[] = {
+    {{{1000, 652}, {1000, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F}};
+
+// pantalla final
+Objeto esc3[] = {
+    {{0, 700, 2160, 200}, 1, BLACK},
+};
+
+Enemigo ene3[] = {
     {{{1000, 652}, {1000, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F}};
 
 // los que usa el juego (cambian con cargar())

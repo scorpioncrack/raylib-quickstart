@@ -3,6 +3,7 @@
 // Reemplaza a: enemigos.h, hud.h, plataf.h, menu.h (e inicio.h, que no se usaba).
 #pragma once
 #include "eventos.h"
+#include "jefe_final.h"
 
 // ====================== CONFIGURACION ======================
 #define FILAS 3
@@ -42,11 +43,14 @@ Texture2D texJug, texMur, platTex;
 Texture2D corazon_rojo, corazon_oscuro, golpe_text;
 Texture2D frascoMurcTex; // <--- AGREGA ESTA LÍNEA AQUÍ
 Texture2D lanza_text;
+Texture2D fondoMenuTex;
 
 // una hoja por pantalla (el orden es el de fondos)
-static const char *eneArc[NUM_FONDOS] = {"enemigos/enemigo1.png", "enemigos/enemigo2.png", "enemigos/enemigo3.png"};
-static const int eneFrm[NUM_FONDOS] = {4, 4, 1};
-static const float eneEsc[NUM_FONDOS] = {1.5F, 1.5F, 0.8F};
+
+static const char *eneArc[NUM_FONDOS] = {"enemigos/enemigo1.png", "enemigos/enemigo2.png", "enemigos/enemigo3.png", "enemigos/enemigo3.png"};
+static const int eneFrm[NUM_FONDOS] = {4, 4, 1, 1};
+static const float eneEsc[NUM_FONDOS] = {1.5F, 1.5F, 0.8F, 0.8F};
+
 Texture2D eneTex[NUM_FONDOS];
 
 float tmu = 0.0f;
@@ -87,13 +91,16 @@ void visuales_cargar()
     texMur = LoadTexture("protagonista/personaje_volar.png");
     fondos[0] = LoadTexture("fondo1.png");
     fondos[1] = LoadTexture("fondo2.png");
-    fondos[2] = fondos[0]; // misma imagen, se carga una sola vez
+    fondos[2] = fondos[0];                 // misma imagen, se carga una sola vez
+    fondos[3] = LoadTexture("fondo3.png"); // o fondos[1] si vas a reutilizar uno existente
+
     corazon_rojo = LoadTexture("vida/vida_llena.png");
     corazon_oscuro = LoadTexture("vida/vida_vacia.png");
     golpe_text = LoadTexture("efectos/golpe.png");
     platTex = LoadTexture("plataforma.png");
     frascoMurcTex = LoadTexture("frasco_murcielago.png");
     lanza_text = LoadTexture("efectos/lanza.png");
+    fondoMenuTex = LoadTexture("fondo_menu.png");
 
     filtro(lanza_text, TEXTURE_FILTER_POINT);
     filtro(frascoMurcTex, TEXTURE_FILTER_POINT);
@@ -101,6 +108,11 @@ void visuales_cargar()
     filtro(texMur, TEXTURE_FILTER_BILINEAR);
     filtro(golpe_text, TEXTURE_FILTER_POINT);
     filtro(platTex, TEXTURE_FILTER_POINT);
+
+    texJefe = LoadTexture("enemigos/jefe_final.png");
+    texOndaPiso = LoadTexture("efectos/onda_piso.png");
+    filtro(texJefe, TEXTURE_FILTER_POINT);
+    filtro(texOndaPiso, TEXTURE_FILTER_POINT);
 
     for (int i = 0; i < NUM_FONDOS; i++)
     {
@@ -112,6 +124,7 @@ void visuales_cargar()
     areas[1].rect = {(float)(ANCHO_PANTALLA - 10), 0.0F, 10.0F, (float)LARGO_pantalla};
 
     tienda_cargar();
+    jefe_iniciar();
 }
 
 // antes de CloseWindow
@@ -126,6 +139,9 @@ void visuales_descargar()
     UnloadTexture(corazon_oscuro);
     UnloadTexture(golpe_text);
     UnloadTexture(platTex);
+    UnloadTexture(fondoMenuTex);
+    UnloadTexture(texJefe);
+    UnloadTexture(texOndaPiso);
     for (int i = 0; i < NUM_FONDOS; i++)
         UnloadTexture(eneTex[i]);
 }
@@ -154,7 +170,14 @@ void cargar(int pan)
         lista_enemigos = ene2;
         numEnemigos = sizeof(ene2) / sizeof(ene2[0]);
     }
-
+    if (pan == 3)
+    {
+        escenario = esc3;
+        numObjetos = sizeof(esc3) / sizeof(esc3[0]);
+        lista_enemigos = NULL;
+        numEnemigos = 0;
+        jefe_iniciar();
+    }
     // la lanza y la bala en vuelo desaparecen al cambiar de pantalla
     lanzaDuracion = 0;
     balaDuracion = 0;
@@ -534,12 +557,11 @@ void dibujar_lanza()
     float h = 32.0F;
     float w = anc * (h / altoUtil);
 
-    Rectangle ori = { cua * anc, recorteY, anO, altoUtil };
+    Rectangle ori = {cua * anc, recorteY, anO, altoUtil};
     Rectangle des = {
         lanza.rango.x + lanza.rango.width / 2.0F - w / 2.0F,
         lanza.rango.y + lanza.rango.height / 2.0F - h / 2.0F,
-        w, h
-    };
+        w, h};
 
     DrawTexturePro(lanza_text, ori, des, Vector2{0, 0}, 0.0F, WHITE);
 }
@@ -662,8 +684,10 @@ void menu_dibujar()
     int sw = GetScreenWidth();
     int sh = GetScreenHeight();
 
-    fondo1(fondos[0]);
-    DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.5F));
+    if (fondoMenuTex.id != 0)
+        fondo1(fondoMenuTex);
+    else
+        fondo1(fondos[0]);
 
     const char *txt[NUM_OPC] = {"Jugar", "Opciones", "Salir"};
     if (partidaIniciada)
@@ -673,9 +697,9 @@ void menu_dibujar()
     {
         int y = sh / 2 + i * 90;
         if (i == menuSel)
-            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, GOLD);
+            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, RED);
         else
-            texto_centrado(txt[i], y, 50, WHITE);
+            texto_centrado(txt[i], y, 50, RED);
     }
 
     texto_centrado("ARRIBA/ABAJO: elegir     ENTER: aceptar", sh - 80, 24, LIGHTGRAY);
@@ -741,7 +765,7 @@ void juego_dibujar()
     dibujar_golpe(&jugador1);
 
     dibujar_lanza();
-    
+
     if (balaDuracion > 0)
     {
         int cx = (int)(bala.rango.x + bala.rango.width / 2);
@@ -750,6 +774,11 @@ void juego_dibujar()
         DrawCircle(cx, cy, 6, RED);
     }
 
+    if (fondo_inicial == 3)
+    {
+        jefe_correr(&jugador1);
+        jefe_dibujar();
+    }
     // HUD siempre encima de todo el escenario
     corazones_vida(&jugador1);
     hud_correr(&jugador1);
@@ -778,7 +807,7 @@ void partida_reiniciar()
     for (int i = 0; i < NUM_HAB; i++)
         habilidades[i].comprada = false;
     recompensas_reiniciar();
-
+    jefe_iniciar();
     // Reiniciar enemigos de todas las pantallas
     ene0[0].base.vida = 20;
     ene0[0].estado = 1;
