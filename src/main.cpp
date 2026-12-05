@@ -2,11 +2,17 @@
 
 int main()
 {
-    InitWindow(1920, 1080, "THE ABYSS");
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIGHDPI);
+    InitWindow(1280, 720, "THE ABYSS");
+    int monitor = GetCurrentMonitor();
+    SetWindowSize(GetMonitorWidth(monitor), GetMonitorHeight(monitor));
     ToggleBorderlessWindowed();
     SearchAndSetResourceDir("resources");
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
+
+    RenderTexture2D lienzo = LoadRenderTexture(ANCHO_PANTALLA, LARGO_pantalla);
+    SetTextureFilter(lienzo.texture, TEXTURE_FILTER_BILINEAR);
 
     sonido_iniciar();
     visuales_cargar();
@@ -89,7 +95,7 @@ int main()
         }
         }
 
-        BeginDrawing();
+        BeginTextureMode(lienzo);
         ClearBackground(GRAY);
 
         switch (estado)
@@ -108,9 +114,25 @@ int main()
             break;
         }
 
+        EndTextureMode();
+
+        BeginDrawing();
+        ClearBackground(BLACK);
+
+        float sw = (float)GetScreenWidth();
+        float sh = (float)GetScreenHeight();
+        float escala = fminf(sw / ANCHO_PANTALLA, sh / LARGO_pantalla);
+        float anchoFinal = ANCHO_PANTALLA * escala;
+        float altoFinal = LARGO_pantalla * escala;
+
+        Rectangle origen = {0.0F, 0.0F, (float)lienzo.texture.width, -(float)lienzo.texture.height};
+        Rectangle destino = {(sw - anchoFinal) * 0.5F, (sh - altoFinal) * 0.5F, anchoFinal, altoFinal};
+        DrawTexturePro(lienzo.texture, origen, destino, Vector2{0, 0}, 0.0F, WHITE);
+
         EndDrawing();
     }
 
+    UnloadRenderTexture(lienzo);
     sonido_cerrar();
     visuales_descargar();
     CloseWindow();

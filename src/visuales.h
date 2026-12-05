@@ -210,7 +210,7 @@ void pantallas(Player *jugador)
 void fondo1(Texture2D fondo_text)
 {
     Rectangle ori = {0, 0, (float)fondo_text.width, (float)fondo_text.height};
-    Rectangle des = {0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()};
+    Rectangle des = {0, 0, (float)ANCHO_PANTALLA, (float)LARGO_pantalla};
     DrawTexturePro(fondo_text, ori, des, Vector2{0, 0}, 0.0f, WHITE);
 }
 
@@ -642,7 +642,7 @@ void enemigos_dibujar(int pan)
 void texto_centrado(const char *texto, int y, int tam, Color color)
 {
     int anc = MeasureText(texto, tam);
-    DrawText(texto, (GetScreenWidth() - anc) / 2, y, tam, color);
+    DrawText(texto, (ANCHO_PANTALLA - anc) / 2, y, tam, color);
 }
 
 static bool ir_abj()
@@ -724,8 +724,8 @@ void menu_actualizar()
 
 void menu_dibujar()
 {
-    int sw = GetScreenWidth();
-    int sh = GetScreenHeight();
+    int sw = ANCHO_PANTALLA;
+    int sh = LARGO_pantalla;
 
     if (fondoMenuTex.id != 0)
     {
@@ -768,8 +768,8 @@ void opciones_actualizar()
 
 void opciones_dibujar()
 {
-    int sw = GetScreenWidth();
-    int sh = GetScreenHeight();
+    int sw = ANCHO_PANTALLA;
+    int sh = LARGO_pantalla;
 
     fondo1(fondos[0]);
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.7F));
@@ -921,8 +921,8 @@ void gameover_actualizar()
 
 void gameover_dibujar()
 {
-    int sw = GetScreenWidth();
-    int sh = GetScreenHeight();
+    int sw = ANCHO_PANTALLA;
+    int sh = LARGO_pantalla;
 
     juego_dibujar();
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.75F));

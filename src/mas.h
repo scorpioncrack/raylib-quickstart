@@ -129,7 +129,7 @@ static void tienda_dibujar_menu(Player *j)
         return;
     }
 
-    int sw = GetScreenWidth(), sh = GetScreenHeight();
+    int sw = 1920, sh = 1080;
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.6F));
 
     Rectangle panel = {sw / 2.0F - 350, sh / 2.0F - 320, 700, 640};
