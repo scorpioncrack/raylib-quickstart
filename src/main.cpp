@@ -1,4 +1,4 @@
-#include "visuales.h" // trae eventos.h, propiedades.h, mas.h y sonido.h
+#include "visuales.h"
 
 int main()
 {
@@ -12,24 +12,34 @@ int main()
     visuales_cargar();
 
     if (jugador1.tipo == 1)
+    {
         jugador1.arma = espada;
+    }
 
     while (!WindowShouldClose())
     {
         if (salir)
+        {
             break;
+        }
 
-        // ---------- ACTUALIZAR ----------
         sonido_actualizar();
 
-        // musica segun el estado (si ya suena esa, no se reinicia)
-        // musica segun el estado
         if (estado == ESTADO_JUEGO)
+        {
             musica_tocar("cueva");
-        else if (estado == ESTADO_GAMEOVER)
-            musica_parar();
+        }
         else
-            musica_tocar("menu");
+        {
+            if (estado == ESTADO_GAMEOVER)
+            {
+                musica_parar();
+            }
+            else
+            {
+                musica_tocar("menu");
+            }
+        }
 
         switch (estado)
         {
@@ -39,12 +49,11 @@ int main()
         case ESTADO_OPCIONES:
             opciones_actualizar();
             break;
-        case ESTADO_GAMEOVER: // <--- NUEVO
+        case ESTADO_GAMEOVER:
             gameover_actualizar();
             break;
         case ESTADO_JUEGO:
         {
-            // Si se queda sin vidas, mandar a Game Over
             if (jugador1.vida <= 0)
             {
                 gameOverSel = 0;
@@ -56,11 +65,15 @@ int main()
             if (IsKeyPressed(KEY_ESCAPE))
             {
                 if (!tienda_abierta())
+                {
                     paus = true;
+                }
             }
 
             if (paus)
+            {
                 estado = ESTADO_MENU;
+            }
             else
             {
                 tienda_actualizar(&jugador1, fondo_inicial);
@@ -76,7 +89,6 @@ int main()
         }
         }
 
-        // ---------- DIBUJAR ----------
         BeginDrawing();
         ClearBackground(GRAY);
 
@@ -91,7 +103,7 @@ int main()
         case ESTADO_JUEGO:
             juego_dibujar();
             break;
-        case ESTADO_GAMEOVER: // <--- NUEVO
+        case ESTADO_GAMEOVER:
             gameover_dibujar();
             break;
         }
@@ -99,7 +111,6 @@ int main()
         EndDrawing();
     }
 
-    // ---------- LIBERAR ----------
     sonido_cerrar();
     visuales_descargar();
     CloseWindow();

@@ -2,8 +2,6 @@
 #include "raylib.h"
 #include <math.h>
 
-
-// ====================== INICIALIZACION ======================
 void jefe_iniciar()
 {
     jefe.caja = {950.0F, JEFE_PISO_Y - JEFE_ALTO, JEFE_ANCHO, JEFE_ALTO};
@@ -20,9 +18,13 @@ void jefe_iniciar()
     jefe.ataqueHecho = false;
 
     for (int idx = 0; idx < MAX_ONDAS_PISO; idx++)
+    {
         ondasPiso[idx].activa = false;
+    }
     for (int idx = 0; idx < MAX_RAYOS_CIELO; idx++)
+    {
         rayosCielo[idx].activo = false;
+    }
 }
 
 static void jefe_cambiar_estado(int nuevoEstado, float duracion)
@@ -35,7 +37,6 @@ static void jefe_cambiar_estado(int nuevoEstado, float duracion)
     jefe.ataqueHecho = false;
 }
 
-// ====================== FASE 1: SALTO DE LADO A LADO ======================
 void jefe_fase_salto(Player *prota, float delta)
 {
     if (!jefe.ataqueHecho)
@@ -47,8 +48,14 @@ void jefe_fase_salto(Player *prota, float delta)
     }
 
     float progreso = 1.0F - (jefe.tiempoEstado / TIEMPO_SALTO);
-    if (progreso < 0.0F) progreso = 0.0F;
-    if (progreso > 1.0F) progreso = 1.0F;
+    if (progreso < 0.0F)
+    {
+        progreso = 0.0F;
+    }
+    if (progreso > 1.0F)
+    {
+        progreso = 1.0F;
+    }
 
     jefe.caja.x = jefe.saltoInicioX + (jefe.saltoMetaX - jefe.saltoInicioX) * progreso;
     float arcoSalto = sinf(progreso * PI) * 260.0F;
@@ -64,20 +71,22 @@ void jefe_fase_salto(Player *prota, float delta)
     }
 }
 
-// ====================== FASE 2: GOLPE AL PISO (ONDAS) ======================
 void jefe_fase_golpe_piso(Player *prota, float delta)
 {
     float pasado = TIEMPO_GOLPE_PISO - jefe.tiempoEstado;
     if (pasado < 0.6F)
+    {
         jefe.cuadroAnim = (int)(pasado / 0.3F);
+    }
     else
+    {
         jefe.cuadroAnim = 2 + (((int)(pasado * 10)) % 2);
+    }
 
     if (pasado >= 0.6F && !jefe.ataqueHecho)
     {
         jefe.ataqueHecho = true;
 
-        // Nacen compactas (48x34 px) y se expanden al avanzar
         ondasPiso[0].caja = {jefe.caja.x, JEFE_PISO_Y - 34.0F, 48.0F, 34.0F};
         ondasPiso[0].velX = -460.0F;
         ondasPiso[0].activa = true;
@@ -93,7 +102,6 @@ void jefe_fase_golpe_piso(Player *prota, float delta)
     }
 }
 
-// ====================== FASE 3: RAYOS DEL CIELO ======================
 void jefe_fase_rayos_cielo(Player *prota, float delta)
 {
     float pasado = TIEMPO_RAYOS_CIELO - jefe.tiempoEstado;
@@ -101,8 +109,14 @@ void jefe_fase_rayos_cielo(Player *prota, float delta)
     if (pasado < 0.7F)
     {
         jefe.caja.x += jefe.mirada * 220.0F * delta;
-        if (jefe.caja.x < 60) jefe.caja.x = 60;
-        if (jefe.caja.x > ANCHO_PANTALLA - JEFE_ANCHO - 60) jefe.caja.x = ANCHO_PANTALLA - JEFE_ANCHO - 60;
+        if (jefe.caja.x < 60)
+        {
+            jefe.caja.x = 60;
+        }
+        if (jefe.caja.x > ANCHO_PANTALLA - JEFE_ANCHO - 60)
+        {
+            jefe.caja.x = ANCHO_PANTALLA - JEFE_ANCHO - 60;
+        }
         jefe.cuadroAnim = 1;
     }
     else
@@ -129,7 +143,6 @@ void jefe_fase_rayos_cielo(Player *prota, float delta)
     }
 }
 
-// ====================== FASE 4: DESCANSO VULNERABLE ======================
 void jefe_fase_descanso(Player *prota, float delta)
 {
     jefe.tiempoAnim += delta;
@@ -139,7 +152,6 @@ void jefe_fase_descanso(Player *prota, float delta)
         jefe.cuadroAnim = (jefe.cuadroAnim + 1) % 4;
     }
 
-    // Solo en este estado el jugador puede bajarle vida
     if (jefe.invul <= 0.0F)
     {
         bool herido = false;
@@ -149,11 +161,14 @@ void jefe_fase_descanso(Player *prota, float delta)
             jefe.vida -= 10;
             herido = true;
         }
-        else if (lanzaDuracion > 0 && CheckCollisionRecs(lanza.rango, jefe.caja))
+        else
         {
-            jefe.vida -= 15;
-            lanzaDuracion = 0;
-            herido = true;
+            if (lanzaDuracion > 0 && CheckCollisionRecs(lanza.rango, jefe.caja))
+            {
+                jefe.vida -= 15;
+                lanzaDuracion = 0;
+                herido = true;
+            }
         }
 
         if (herido)
@@ -174,18 +189,20 @@ void jefe_fase_descanso(Player *prota, float delta)
     }
 }
 
-// ====================== LOGICA PRINCIPAL ======================
 void jefe_correr(Player *prota)
 {
     if (!jefe.vivo)
+    {
         return;
+    }
 
     float delta = GetFrameTime();
     jefe.tiempoEstado -= delta;
     if (jefe.invul > 0.0F)
+    {
         jefe.invul -= delta;
+    }
 
-    // 1. Ejecutar fase activa
     switch (jefe.estado)
     {
     case JEFE_SALTO:
@@ -202,24 +219,28 @@ void jefe_correr(Player *prota)
         break;
     }
 
-    // 2. Actualizar ondas expansivas del piso
     for (int idx = 0; idx < MAX_ONDAS_PISO; idx++)
     {
         if (!ondasPiso[idx].activa)
+        {
             continue;
+        }
 
         ondasPiso[idx].caja.x += ondasPiso[idx].velX * delta;
 
-        // Se expande horizontalmente hasta 140 px de largo mientras avanza
         if (ondasPiso[idx].caja.width < 140.0F)
         {
             ondasPiso[idx].caja.width += 120.0F * delta;
             if (ondasPiso[idx].velX < 0)
+            {
                 ondasPiso[idx].caja.x -= 120.0F * delta;
+            }
         }
 
         if (ondasPiso[idx].caja.x < -160 || ondasPiso[idx].caja.x > ANCHO_PANTALLA + 160)
+        {
             ondasPiso[idx].activa = false;
+        }
 
         if (prota->invul <= 0 && CheckCollisionRecs(prota->rec, ondasPiso[idx].caja))
         {
@@ -228,11 +249,12 @@ void jefe_correr(Player *prota)
         }
     }
 
-    // 3. Actualizar rayos del cielo
     for (int idx = 0; idx < MAX_RAYOS_CIELO; idx++)
     {
         if (!rayosCielo[idx].activo)
+        {
             continue;
+        }
 
         if (rayosCielo[idx].aviso > 0.0F)
         {
@@ -247,11 +269,12 @@ void jefe_correr(Player *prota)
                 prota->invul = 1.0F;
             }
             if (rayosCielo[idx].descarga <= 0.0F)
+            {
                 rayosCielo[idx].activo = false;
+            }
         }
     }
 
-    // 4. Dano por contacto directo (excepto en descanso)
     if (jefe.estado != JEFE_DESCANSO && prota->invul <= 0 && CheckCollisionRecs(prota->rec, jefe.caja))
     {
         prota->vida--;
@@ -259,13 +282,13 @@ void jefe_correr(Player *prota)
     }
 }
 
-// ====================== DIBUJO ======================
 void jefe_dibujar()
 {
     if (!jefe.vivo)
+    {
         return;
+    }
 
-    // 1. Dibujar Jefe (cuadricula 4x4)
     if (texJefe.id != 0)
     {
         float anchoFrame = texJefe.width / 4.0F;
@@ -284,16 +307,19 @@ void jefe_dibujar()
 
         Color tinte = WHITE;
         if (jefe.invul > 0.0F && ((int)(jefe.invul * 15) % 2 == 0))
+        {
             tinte = RED;
+        }
 
         DrawTexturePro(texJefe, origen, destino, Vector2{0, 0}, 0.0F, tinte);
     }
 
-    // 2. Dibujar Ondas Expansivas del Piso
     for (int idx = 0; idx < MAX_ONDAS_PISO; idx++)
     {
         if (!ondasPiso[idx].activa)
+        {
             continue;
+        }
 
         if (texOndaPiso.id != 0)
         {
@@ -321,11 +347,12 @@ void jefe_dibujar()
         }
     }
 
-    // 3. Dibujar Rayos del Cielo
     for (int idx = 0; idx < MAX_RAYOS_CIELO; idx++)
     {
         if (!rayosCielo[idx].activo)
+        {
             continue;
+        }
 
         if (rayosCielo[idx].aviso > 0.0F)
         {
@@ -338,7 +365,6 @@ void jefe_dibujar()
         }
     }
 
-    // 4. Barra de Vida del Jefe
     int barraAncho = 360;
     int barraX = ANCHO_PANTALLA - barraAncho - 30;
     DrawText("GUARDIAN DEL ABISMO", barraX, 20, 22, PURPLE);
