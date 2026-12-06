@@ -49,7 +49,8 @@ enum
     ESTADO_MENU,
     ESTADO_JUEGO,
     ESTADO_OPCIONES,
-    ESTADO_GAMEOVER
+    ESTADO_GAMEOVER,
+    ESTADO_VICTORIA
 };
 enum
 {
@@ -63,6 +64,7 @@ bool salir = false;
 bool partidaIniciada = false;
 int menuSel = 0;
 int gameOverSel = 0;
+int victoriaSel = 0;
 
 static void filtro(Texture2D tex, int tipo)
 {
@@ -837,7 +839,6 @@ void juego_dibujar()
 
     if (fondo_inicial == 3)
     {
-        jefe_correr(&jugador1);
         jefe_dibujar();
     }
     corazones_vida(&jugador1);
@@ -845,6 +846,19 @@ void juego_dibujar()
     tienda_dibujar_icono(&jugador1, fondo_inicial);
 
     tienda_dibujar_menu(&jugador1);
+}
+
+static void enemigo_reiniciar(Enemigo *e, float x, float y, int vida)
+{
+    e->estado = 1;
+    e->base.vida = vida;
+    e->base.pos = {x, y};
+    e->base.rec.x = x;
+    e->base.rec.y = y;
+    e->base.velX = 0;
+    e->base.velY = 0;
+    e->base.invul = 0;
+    e->recarga = 1.0F;
 }
 
 void partida_reiniciar()
@@ -868,26 +882,19 @@ void partida_reiniciar()
     }
     recompensas_reiniciar();
     jefe_iniciar();
-    ene0[0].base.vida = 20;
-    ene0[0].estado = 1;
-    ene0[0].base.pos = {800, 652};
-    ene0[0].base.rec.x = 800;
-    ene0[0].base.rec.y = 652;
-    ene0[1].base.vida = 15;
-    ene0[1].estado = 1;
-    ene0[1].base.pos = {300, 652};
-    ene0[1].base.rec.x = 300;
-    ene0[1].base.rec.y = 652;
-    ene1[0].base.vida = 10;
-    ene1[0].estado = 1;
-    ene1[0].base.pos = {900, 652};
-    ene1[0].base.rec.x = 900;
-    ene1[0].base.rec.y = 652;
-    ene2[0].base.vida = 30;
-    ene2[0].estado = 1;
-    ene2[0].base.pos = {1000, 652};
-    ene2[0].base.rec.x = 1000;
-    ene2[0].base.rec.y = 652;
+
+    dashEspera = 0.0F;
+    dashDuracion = 0.0F;
+    lanzaDuracion = 0.0F;
+    balaDuracion = 0.0F;
+    tiempoMurcielago = 0.0F;
+    recargaMurcielago = 0.0F;
+    fortalecimientoDuracion = 0.0F;
+
+    enemigo_reiniciar(&ene0[0], 800, 652, 20);
+    enemigo_reiniciar(&ene0[1], 300, 652, 15);
+    enemigo_reiniciar(&ene1[0], 900, 652, 10);
+    enemigo_reiniciar(&ene2[0], 1000, 652, 30);
 
     fondo_inicial = 0;
     cargar(0);
@@ -934,6 +941,60 @@ void gameover_dibujar()
     {
         int y = sh / 2 + i * 90;
         if (i == gameOverSel)
+        {
+            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, GOLD);
+        }
+        else
+        {
+            texto_centrado(txt[i], y, 50, WHITE);
+        }
+    }
+
+    texto_centrado("ARRIBA/ABAJO: elegir     ENTER: aceptar", sh - 80, 24, LIGHTGRAY);
+}
+
+void victoria_actualizar()
+{
+    if (ir_abj() || ir_arr())
+    {
+        victoriaSel = (victoriaSel + 1) % 2;
+        sonido_tocar("seleccion");
+    }
+
+    if (ir_ok())
+    {
+        sonido_tocar("seleccion");
+        partida_reiniciar();
+
+        if (victoriaSel == 0)
+        {
+            estado = ESTADO_JUEGO;
+        }
+        else
+        {
+            partidaIniciada = false;
+            menuSel = 0;
+            estado = ESTADO_MENU;
+        }
+    }
+}
+
+void victoria_dibujar()
+{
+    int sw = ANCHO_PANTALLA;
+    int sh = LARGO_pantalla;
+
+    juego_dibujar();
+    DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.75F));
+
+    texto_centrado("VICTORIA", sh / 4, 120, GOLD);
+    texto_centrado("Derrotaste al Guardian del Abismo", sh / 4 + 140, 40, WHITE);
+
+    const char *txt[2] = {"Jugar de nuevo", "Menu Principal"};
+    for (int i = 0; i < 2; i++)
+    {
+        int y = sh / 2 + i * 90;
+        if (i == victoriaSel)
         {
             texto_centrado(TextFormat("> %s <", txt[i]), y, 50, GOLD);
         }

@@ -19,6 +19,7 @@ typedef struct Sonido
 Sonido catalogo[] = {
     {"menu",        "musica/menu.mp3",        1, 1.0F, 1, {}, {}, 0},
     {"cueva",       "musica/cueva.mp3",       1, 0.5F, 1, {}, {}, 0},
+    {"jefe",        "musica/jefe.ogg",        1, 0.5F, 1, {}, {}, 0},
     {"saltar",      "sfx/saltar.wav",         0, 0.5F, 0, {}, {}, 0},
     {"espada",      "sfx/espada.wav",         0, 0.9F, 0, {}, {}, 0},
     {"lanza",       "sfx/lanza.wav",          0, 0.9F, 0, {}, {}, 0},

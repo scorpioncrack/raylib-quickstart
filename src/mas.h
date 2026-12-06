@@ -63,12 +63,14 @@ static bool tienda_cerca(Player *j, int pantalla)
 
 static void tienda_actualizar(Player *j, int pantalla)
 {
+    bool teclaE = IsKeyPressed(KEY_E) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_TRIGGER_2);
+
     if (!tiendaAbierta)
     {
         bool clicEnIcono = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
                            CheckCollisionPointRec(GetMousePosition(), tiendaIcono);
 
-        if (IsKeyPressed(KEY_E) || clicEnIcono)
+        if (teclaE || clicEnIcono)
         {
             tiendaAbierta = true;
             tiendaSel = 0;
@@ -76,18 +78,22 @@ static void tienda_actualizar(Player *j, int pantalla)
         return;
     }
 
-    if (IsKeyPressed(KEY_DOWN))
+    bool abajo = IsKeyPressed(KEY_DOWN) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_DOWN);
+    bool arriba = IsKeyPressed(KEY_UP) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_LEFT_FACE_UP);
+    bool comprar = IsKeyPressed(KEY_ENTER) || IsGamepadButtonPressed(0, GAMEPAD_BUTTON_RIGHT_FACE_DOWN);
+
+    if (abajo)
     {
         tiendaSel = (tiendaSel + 1) % NUM_HAB;
         sonido_tocar("seleccion");
     }
-    if (IsKeyPressed(KEY_UP))
+    if (arriba)
     {
         tiendaSel = (tiendaSel + NUM_HAB - 1) % NUM_HAB;
         sonido_tocar("seleccion");
     }
 
-    if (IsKeyPressed(KEY_ENTER))
+    if (comprar)
     {
         Habilidad *h = &habilidades[tiendaSel];
         if (!h->comprada)
@@ -101,7 +107,7 @@ static void tienda_actualizar(Player *j, int pantalla)
         }
     }
 
-    if (IsKeyPressed(KEY_E) || IsKeyPressed(KEY_BACKSPACE))
+    if (teclaE || IsKeyPressed(KEY_BACKSPACE))
     {
         tiendaAbierta = false;
     }
@@ -185,7 +191,7 @@ static void tienda_dibujar_menu(Player *j)
         }
     }
 
-    DrawText("ARRIBA/ABAJO: elegir   ENTER: comprar   E: salir",
+    DrawText("ARRIBA/ABAJO: elegir   ENTER / A: comprar   E / R2: salir",
              (int)panel.x + 30, (int)panel.y + 600, 20, LIGHTGRAY);
 }
 

@@ -33,7 +33,14 @@ int main()
 
         if (estado == ESTADO_JUEGO)
         {
-            musica_tocar("cueva");
+            if (fondo_inicial == 3)
+            {
+                musica_tocar("jefe");
+            }
+            else
+            {
+                musica_tocar("cueva");
+            }
         }
         else
         {
@@ -57,6 +64,9 @@ int main()
             break;
         case ESTADO_GAMEOVER:
             gameover_actualizar();
+            break;
+        case ESTADO_VICTORIA:
+            victoria_actualizar();
             break;
         case ESTADO_JUEGO:
         {
@@ -89,6 +99,16 @@ int main()
                     pantallas(&jugador1);
                     actualizar_animacion(&jugador1);
                     anim_murc();
+
+                    if (fondo_inicial == 3)
+                    {
+                        jefe_correr(&jugador1);
+                        if (!jefe.vivo)
+                        {
+                            victoriaSel = 0;
+                            estado = ESTADO_VICTORIA;
+                        }
+                    }
                 }
             }
             break;
@@ -111,6 +131,9 @@ int main()
             break;
         case ESTADO_GAMEOVER:
             gameover_dibujar();
+            break;
+        case ESTADO_VICTORIA:
+            victoria_dibujar();
             break;
         }
 
