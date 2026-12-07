@@ -349,7 +349,7 @@ void hud_frasco_murcielago(Player *j)
 void hud_monedas(Player *j)
 {
     int y = HUD_Y + 80;
-    DrawCircle(HUD_X + 16, y + 16, 16, RED);
+    DrawCircle(HUD_X + 16, y + 16, 16, GOLD);
     DrawText(TextFormat("x %d", j->monedas), HUD_X + 42, y, 32, YELLOW);
 }
 

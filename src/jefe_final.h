@@ -158,26 +158,31 @@ void jefe_fase_descanso(Player *prota, float delta)
 
         if (espadaVisible > 0 && CheckCollisionRecs(prota->arma.rango, jefe.caja))
         {
-            jefe.vida -= 10;
+            jefe.vida -= (int)roundf(10 * danoExtra);
             herido = true;
-        }
-        else
-        {
-            if (lanzaDuracion > 0 && CheckCollisionRecs(lanza.rango, jefe.caja))
+
+            prota->sangre += SANGRE_GOLPE;
+            if (prota->sangre > SANGRE_MAX)
             {
-                jefe.vida -= 15;
-                lanzaDuracion = 0;
-                herido = true;
+                prota->sangre = SANGRE_MAX;
             }
+        }
+        else if (lanzaDuracion > 0 && CheckCollisionRecs(lanza.rango, jefe.caja))
+        {
+            jefe.vida -= (int)roundf(15 * danoExtra);
+            lanzaDuracion = 0;
+            herido = true;
         }
 
         if (herido)
         {
             jefe.invul = 0.35F;
+            sonido_tocar("golpe");
             if (jefe.vida <= 0)
             {
                 jefe.vida = 0;
                 jefe.vivo = false;
+                prota->monedas += MONEDAS_MATAR;
                 return;
             }
         }
@@ -188,7 +193,6 @@ void jefe_fase_descanso(Player *prota, float delta)
         jefe_cambiar_estado(JEFE_SALTO, TIEMPO_SALTO);
     }
 }
-
 void jefe_correr(Player *prota)
 {
     if (!jefe.vivo)
