@@ -59,6 +59,9 @@ int main()
         case ESTADO_MENU:
             menu_actualizar();
             break;
+        case ESTADO_CLASIFICACIONES:
+            clasificaciones_actualizar();
+            break;
         case ESTADO_OPCIONES:
             opciones_actualizar();
             break;
@@ -105,6 +108,7 @@ int main()
                         jefe_correr(&jugador1);
                         if (!jefe.vivo)
                         {
+                            guardar_tiempo(tiempoPartida);
                             victoriaSel = 0;
                             estado = ESTADO_VICTORIA;
                         }
@@ -122,6 +126,9 @@ int main()
         {
         case ESTADO_MENU:
             menu_dibujar();
+            break;
+        case ESTADO_CLASIFICACIONES:
+            clasificaciones_dibujar();
             break;
         case ESTADO_OPCIONES:
             opciones_dibujar();

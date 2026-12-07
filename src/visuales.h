@@ -29,6 +29,8 @@ enum
 #define ENE_PASO 0.12F
 #define ENE_VER_CAJA 0
 
+#define MAX_CLASIFICACIONES 10
+
 Texture2D texJug, texMur, platTex;
 Texture2D corazon_rojo, corazon_oscuro, golpe_text;
 Texture2D frascoMurcTex;
@@ -48,6 +50,7 @@ enum
 {
     ESTADO_MENU,
     ESTADO_JUEGO,
+    ESTADO_CLASIFICACIONES,
     ESTADO_OPCIONES,
     ESTADO_GAMEOVER,
     ESTADO_VICTORIA
@@ -55,6 +58,7 @@ enum
 enum
 {
     OPC_JUGAR,
+    OPC_CLASIFICACIONES,
     OPC_OPCIONES,
     OPC_SALIR,
     NUM_OPC
@@ -305,11 +309,25 @@ void hud_monedas(Player *j)
     DrawText(TextFormat("x %d", j->monedas), HUD_X + 42, y, 32, YELLOW);
 }
 
+static const char *formatear_tiempo(float segundos)
+{
+    int min = (int)(segundos / 60.0F);
+    float seg = segundos - (min * 60.0F);
+    return TextFormat("%02d:%05.2f", min, seg);
+}
+
+void texto_centrado(const char *texto, int y, int tam, Color color)
+{
+    int anc = MeasureText(texto, tam);
+    DrawText(texto, (ANCHO_PANTALLA - anc) / 2, y, tam, color);
+}
+
 void hud_correr(Player *j)
 {
     hud_sangre(j);
     hud_monedas(j);
     hud_frasco_murcielago(j);
+    texto_centrado(TextFormat("TIEMPO: %s", formatear_tiempo(tiempoPartida)), 25, 34, WHITE);
 }
 
 static void plataformas_dibujar_una(Rectangle r)
@@ -641,12 +659,6 @@ void enemigos_dibujar(int pan)
     }
 }
 
-void texto_centrado(const char *texto, int y, int tam, Color color)
-{
-    int anc = MeasureText(texto, tam);
-    DrawText(texto, (ANCHO_PANTALLA - anc) / 2, y, tam, color);
-}
-
 static bool ir_abj()
 {
     if (IsKeyPressed(KEY_DOWN))
@@ -691,6 +703,98 @@ static bool ir_atras()
     return ir_ok();
 }
 
+static int cargar_clasificaciones(float tiempos[], int maxElementos)
+{
+    FILE *archivo = fopen("clasificaciones.txt", "r");
+    if (archivo == NULL)
+    {
+        return 0;
+    }
+
+    float todos[256];
+    int total = 0;
+    while (total < 256 && fscanf(archivo, "%f", &todos[total]) == 1)
+    {
+        total++;
+    }
+    fclose(archivo);
+
+    for (int i = 0; i < total - 1; i++)
+    {
+        for (int j = 0; j < total - i - 1; j++)
+        {
+            if (todos[j] > todos[j + 1])
+            {
+                float aux = todos[j];
+                todos[j] = todos[j + 1];
+                todos[j + 1] = aux;
+            }
+        }
+    }
+
+    int cantidad = (total < maxElementos) ? total : maxElementos;
+    for (int i = 0; i < cantidad; i++)
+    {
+        tiempos[i] = todos[i];
+    }
+    return cantidad;
+}
+
+void clasificaciones_actualizar()
+{
+    if (ir_atras())
+    {
+        sonido_tocar("seleccion");
+        estado = ESTADO_MENU;
+    }
+}
+
+void clasificaciones_dibujar()
+{
+    int sw = ANCHO_PANTALLA;
+    int sh = LARGO_pantalla;
+
+    fondo1(fondos[0]);
+    DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.75F));
+
+    texto_centrado("CLASIFICACIONES", 90, 75, GOLD);
+    texto_centrado("Mejores tiempos en derrotar al Guardian", 185, 32, LIGHTGRAY);
+
+    float mejores[MAX_CLASIFICACIONES];
+    int total = cargar_clasificaciones(mejores, MAX_CLASIFICACIONES);
+
+    if (total == 0)
+    {
+        texto_centrado("Aun no hay tiempos registrados.", sh / 2 - 20, 40, WHITE);
+        texto_centrado("Completa el juego para guardar tu record.", sh / 2 + 40, 28, LIGHTGRAY);
+    }
+    else
+    {
+        for (int i = 0; i < total; i++)
+        {
+            int y = 260 + i * 65;
+            Color col = WHITE;
+            if (i == 0)
+            {
+                col = GOLD;
+            }
+            else if (i == 1)
+            {
+                col = LIGHTGRAY;
+            }
+            else if (i == 2)
+            {
+                col = ORANGE;
+            }
+
+            const char *linea = TextFormat("#%d   -   %s", i + 1, formatear_tiempo(mejores[i]));
+            texto_centrado(linea, y, 42, col);
+        }
+    }
+
+    texto_centrado("ESC / ENTER: volver", sh - 80, 24, LIGHTGRAY);
+}
+
 void menu_actualizar()
 {
     if (ir_abj())
@@ -712,6 +816,10 @@ void menu_actualizar()
         {
             estado = ESTADO_JUEGO;
             partidaIniciada = true;
+        }
+        if (menuSel == OPC_CLASIFICACIONES)
+        {
+            estado = ESTADO_CLASIFICACIONES;
         }
         if (menuSel == OPC_OPCIONES)
         {
@@ -738,7 +846,7 @@ void menu_dibujar()
         fondo1(fondos[0]);
     }
 
-    const char *txt[NUM_OPC] = {"Jugar", "Opciones", "Salir"};
+    const char *txt[NUM_OPC] = {"Jugar", "Clasificaciones", "Opciones", "Salir"};
     if (partidaIniciada)
     {
         txt[OPC_JUGAR] = "Continuar";
@@ -746,7 +854,7 @@ void menu_dibujar()
 
     for (int i = 0; i < NUM_OPC; i++)
     {
-        int y = sh / 2 + i * 90;
+        int y = sh / 2 - 40 + i * 85;
         if (i == menuSel)
         {
             texto_centrado(TextFormat("> %s <", txt[i]), y, 50, RED);
@@ -883,6 +991,7 @@ void partida_reiniciar()
     recompensas_reiniciar();
     jefe_iniciar();
 
+    tiempoPartida = 0.0F;
     dashEspera = 0.0F;
     dashDuracion = 0.0F;
     lanzaDuracion = 0.0F;
@@ -987,8 +1096,9 @@ void victoria_dibujar()
     juego_dibujar();
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.75F));
 
-    texto_centrado("VICTORIA", sh / 4, 120, GOLD);
-    texto_centrado("Derrotaste al Guardian del Abismo", sh / 4 + 140, 40, WHITE);
+    texto_centrado("VICTORIA", sh / 4 - 40, 120, GOLD);
+    texto_centrado("Derrotaste al Guardian del Abismo", sh / 4 + 95, 40, WHITE);
+    texto_centrado(TextFormat("Tiempo final: %s", formatear_tiempo(tiempoPartida)), sh / 4 + 150, 38, YELLOW);
 
     const char *txt[2] = {"Jugar de nuevo", "Menu Principal"};
     for (int i = 0; i < 2; i++)

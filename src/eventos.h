@@ -2,6 +2,8 @@
 #include "propiedades.h"
 #include "mas.h"
 #include <cmath>
+#include <stdio.h>
+
 #define NUM_FONDOS 4
 #define ANCHO_PANTALLA 1920
 #define LARGO_pantalla 1080
@@ -12,6 +14,7 @@ int fondo_inicial = 0;
 Objeto areas[2];
 
 float timer = 100.0F, espadaVisible = 0.0F, dashEspera = 0.0F, dashDuracion = 0.0F, lanzaDuracion = 0.0F;
+float tiempoPartida = 0.0F;
 float tiempoMurcielago = 0.0F;
 const float MURCIELAGO_DURACION = 8.0F;
 float recargaMurcielago = 0.0F;
@@ -41,10 +44,12 @@ void patrulla();
 
 void cazador(Enemigo *enemigo);
 void bala_enemiga(Player *jugador);
+void guardar_tiempo(float segundos);
 
 void act_jug(Player *entidad)
 {
     timer += GetFrameTime();
+    tiempoPartida += GetFrameTime();
     espadaVisible -= GetFrameTime();
     entidad->invul -= GetFrameTime();
     dashEspera -= GetFrameTime();
@@ -648,5 +653,15 @@ void bala_enemiga(Player *jugador)
             }
             balaDuracion = 0;
         }
+    }
+}
+
+void guardar_tiempo(float segundos)
+{
+    FILE *archivo = fopen("clasificaciones.txt", "a");
+    if (archivo != NULL)
+    {
+        fprintf(archivo, "%.2f\n", segundos);
+        fclose(archivo);
     }
 }

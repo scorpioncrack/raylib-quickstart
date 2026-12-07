@@ -4,7 +4,16 @@
         {
             "label": "build-raylib",
             "type": "shell",
-            "command": "mingw32-make",
+            "windows": {
+                "options": {
+                    "shell": {
+                        "executable": "powershell.exe",
+                        "args": ["-NoProfile", "-Command"]
+                    }
+                },
+                "command": "mingw32-make; if ($LASTEXITCODE -eq 0) { $exe = Get-ChildItem -Path bin -Filter *.exe -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($exe) { & $exe.FullName } else { Write-Host 'No se encontro ningun .exe en bin' -ForegroundColor Red } }"
+            },
+            "command": "mingw32-make && ./bin/Debug/${workspaceFolderBasename}.exe",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
