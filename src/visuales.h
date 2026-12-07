@@ -86,14 +86,14 @@ void visuales_cargar()
     texJug = LoadTexture("protagonista/personaje_principal.png");
     texMur = LoadTexture("protagonista/personaje_volar.png");
     fondos[0] = LoadTexture("fondo1.png");
-    fondos[1] = LoadTexture("fondo2.png");
-    fondos[2] = fondos[0];
-    fondos[3] = fondos[1];
-    fondos[4] = fondos[0];
-    fondos[5] = fondos[1];
-    fondos[6] = fondos[0];
-    fondos[7] = fondos[1];
-    fondos[8] = LoadTexture("fondo3.png");
+    fondos[1] = LoadTexture("fondo1.png");
+    fondos[2] = LoadTexture("fondo2.png");
+    fondos[3] = LoadTexture("fondo2.png");
+    fondos[4] = LoadTexture("fondo3.png");
+    fondos[5] = LoadTexture("fondo3.png");
+    fondos[6] = LoadTexture("fondo4.png");
+    fondos[7] = LoadTexture("fondo5.png");
+    fondos[8] = LoadTexture("fondojefe.png");
 
     corazon_rojo = LoadTexture("vida/vida_llena.png");
     corazon_oscuro = LoadTexture("vida/vida_vacia.png");
@@ -349,7 +349,7 @@ void hud_frasco_murcielago(Player *j)
 void hud_monedas(Player *j)
 {
     int y = HUD_Y + 80;
-    DrawCircle(HUD_X + 16, y + 16, 16, GOLD);
+    DrawCircle(HUD_X + 16, y + 16, 16, RED);
     DrawText(TextFormat("x %d", j->monedas), HUD_X + 42, y, 32, YELLOW);
 }
 
@@ -807,7 +807,7 @@ void clasificaciones_dibujar()
     fondo1(fondos[0]);
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.75F));
 
-    texto_centrado("CLASIFICACIONES", 90, 75, GOLD);
+    texto_centrado("CLASIFICACIONES", 90, 75, RED);
     texto_centrado("Mejores tiempos en derrotar al Guardian", 185, 32, LIGHTGRAY);
 
     float mejores[MAX_CLASIFICACIONES];
@@ -826,7 +826,7 @@ void clasificaciones_dibujar()
             Color col = WHITE;
             if (i == 0)
             {
-                col = GOLD;
+                col = RED;
             }
             else if (i == 1)
             {
@@ -934,7 +934,7 @@ void opciones_dibujar()
     fondo1(fondos[0]);
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.7F));
 
-    texto_centrado("OPCIONES", 100, 80, GOLD);
+    texto_centrado("OPCIONES", 100, 80, RED);
     texto_centrado("Teclado / Mando", 210, 36, LIGHTGRAY);
 
     const char *lin[] = {
@@ -1117,7 +1117,7 @@ void gameover_dibujar()
         int y = sh / 2 + i * 90;
         if (i == gameOverSel)
         {
-            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, GOLD);
+            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, RED);
         }
         else
         {
@@ -1162,7 +1162,7 @@ void victoria_dibujar()
     juego_dibujar();
     DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.75F));
 
-    texto_centrado("VICTORIA", sh / 4 - 40, 120, GOLD);
+    texto_centrado("VICTORIA", sh / 4 - 40, 120, RED);
     texto_centrado("Derrotaste al Guardian del Abismo", sh / 4 + 95, 40, WHITE);
     texto_centrado(TextFormat("Tiempo final: %s", formatear_tiempo(tiempoPartida)), sh / 4 + 150, 38, YELLOW);
 
@@ -1172,7 +1172,7 @@ void victoria_dibujar()
         int y = sh / 2 + i * 90;
         if (i == victoriaSel)
         {
-            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, GOLD);
+            texto_centrado(TextFormat("> %s <", txt[i]), y, 50, RED);
         }
         else
         {
