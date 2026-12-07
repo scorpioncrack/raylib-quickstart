@@ -33,7 +33,7 @@ int main()
 
         if (estado == ESTADO_JUEGO)
         {
-            if (fondo_inicial == 3)
+            if (fondo_inicial == 8)
             {
                 musica_tocar("jefe");
             }
@@ -103,7 +103,7 @@ int main()
                     actualizar_animacion(&jugador1);
                     anim_murc();
 
-                    if (fondo_inicial == 3)
+                    if (fondo_inicial == 8)
                     {
                         jefe_correr(&jugador1);
                         if (!jefe.vivo)

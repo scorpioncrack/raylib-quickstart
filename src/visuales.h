@@ -37,11 +37,14 @@ Texture2D frascoMurcTex;
 Texture2D lanza_text;
 Texture2D fondoMenuTex;
 
-static const char *eneArc[NUM_FONDOS] = {"enemigos/enemigo1.png", "enemigos/enemigo2.png", "enemigos/enemigo3.png", "enemigos/enemigo3.png"};
-static const int eneFrm[NUM_FONDOS] = {4, 4, 1, 1};
-static const float eneEsc[NUM_FONDOS] = {1.5F, 1.5F, 0.8F, 0.8F};
+static const char *eneArc[NUM_TIPOS_ENE] = {
+    "enemigos/enemigo1.png",
+    "enemigos/enemigo2.png",
+    "enemigos/enemigo3.png"};
+static const int eneFrm[NUM_TIPOS_ENE] = {4, 4, 1};
+static const float eneEsc[NUM_TIPOS_ENE] = {1.5F, 1.5F, 0.8F};
 
-Texture2D eneTex[NUM_FONDOS];
+Texture2D eneTex[NUM_TIPOS_ENE];
 
 float tmu = 0.0f;
 int fmu = 0;
@@ -85,7 +88,12 @@ void visuales_cargar()
     fondos[0] = LoadTexture("fondo1.png");
     fondos[1] = LoadTexture("fondo2.png");
     fondos[2] = fondos[0];
-    fondos[3] = LoadTexture("fondo3.png");
+    fondos[3] = fondos[1];
+    fondos[4] = fondos[0];
+    fondos[5] = fondos[1];
+    fondos[6] = fondos[0];
+    fondos[7] = fondos[1];
+    fondos[8] = LoadTexture("fondo3.png");
 
     corazon_rojo = LoadTexture("vida/vida_llena.png");
     corazon_oscuro = LoadTexture("vida/vida_vacia.png");
@@ -107,7 +115,7 @@ void visuales_cargar()
     filtro(texJefe, TEXTURE_FILTER_POINT);
     filtro(texOndaPiso, TEXTURE_FILTER_POINT);
 
-    for (int i = 0; i < NUM_FONDOS; i++)
+    for (int i = 0; i < NUM_TIPOS_ENE; i++)
     {
         eneTex[i] = LoadTexture(eneArc[i]);
         filtro(eneTex[i], TEXTURE_FILTER_POINT);
@@ -125,6 +133,7 @@ void visuales_descargar()
     tienda_descargar();
     UnloadTexture(fondos[0]);
     UnloadTexture(fondos[1]);
+    UnloadTexture(fondos[8]);
     UnloadTexture(texJug);
     UnloadTexture(texMur);
     UnloadTexture(corazon_rojo);
@@ -134,7 +143,7 @@ void visuales_descargar()
     UnloadTexture(fondoMenuTex);
     UnloadTexture(texJefe);
     UnloadTexture(texOndaPiso);
-    for (int i = 0; i < NUM_FONDOS; i++)
+    for (int i = 0; i < NUM_TIPOS_ENE; i++)
     {
         UnloadTexture(eneTex[i]);
     }
@@ -167,6 +176,41 @@ void cargar(int pan)
     {
         escenario = esc3;
         numObjetos = sizeof(esc3) / sizeof(esc3[0]);
+        lista_enemigos = ene3;
+        numEnemigos = sizeof(ene3) / sizeof(ene3[0]);
+    }
+    if (pan == 4)
+    {
+        escenario = esc4;
+        numObjetos = sizeof(esc4) / sizeof(esc4[0]);
+        lista_enemigos = ene4;
+        numEnemigos = sizeof(ene4) / sizeof(ene4[0]);
+    }
+    if (pan == 5)
+    {
+        escenario = esc5;
+        numObjetos = sizeof(esc5) / sizeof(esc5[0]);
+        lista_enemigos = ene5;
+        numEnemigos = sizeof(ene5) / sizeof(ene5[0]);
+    }
+    if (pan == 6)
+    {
+        escenario = esc6;
+        numObjetos = sizeof(esc6) / sizeof(esc6[0]);
+        lista_enemigos = ene6;
+        numEnemigos = sizeof(ene6) / sizeof(ene6[0]);
+    }
+    if (pan == 7)
+    {
+        escenario = esc7;
+        numObjetos = sizeof(esc7) / sizeof(esc7[0]);
+        lista_enemigos = ene7;
+        numEnemigos = sizeof(ene7) / sizeof(ene7[0]);
+    }
+    if (pan == 8)
+    {
+        escenario = esc8;
+        numObjetos = sizeof(esc8) / sizeof(esc8[0]);
         lista_enemigos = NULL;
         numEnemigos = 0;
         jefe_iniciar();
@@ -615,9 +659,14 @@ void dibujar_lanza()
     DrawTexturePro(lanza_text, ori, des, Vector2{0, 0}, 0.0F, WHITE);
 }
 
-static void enemigos_dibujar_uno(Enemigo *e, int ind, int pan)
+static void enemigos_dibujar_uno(Enemigo *e, int ind)
 {
-    Texture2D tex = eneTex[pan];
+    int tipo = e->tipo;
+    if (tipo < 0 || tipo >= NUM_TIPOS_ENE)
+    {
+        tipo = 0;
+    }
+    Texture2D tex = eneTex[tipo];
 
     if (tex.id == 0)
     {
@@ -625,10 +674,10 @@ static void enemigos_dibujar_uno(Enemigo *e, int ind, int pan)
         return;
     }
 
-    float anc = tex.width / (float)eneFrm[pan];
+    float anc = tex.width / (float)eneFrm[tipo];
     float alt = (float)tex.height;
 
-    int cua = ((int)(GetTime() / ENE_PASO) + ind) % eneFrm[pan];
+    int cua = ((int)(GetTime() / ENE_PASO) + ind) % eneFrm[tipo];
 
     float anO = anc;
     if (e->base.dir < 0)
@@ -637,8 +686,8 @@ static void enemigos_dibujar_uno(Enemigo *e, int ind, int pan)
     }
     Rectangle ori = {cua * anc, 0, anO, alt};
 
-    float w = anc * eneEsc[pan];
-    float h = alt * eneEsc[pan];
+    float w = anc * eneEsc[tipo];
+    float h = alt * eneEsc[tipo];
     Rectangle des = {e->base.rec.x + e->base.rec.width / 2 - w / 2, e->base.rec.y + e->base.rec.height - h, w, h};
 
     DrawTexturePro(tex, ori, des, Vector2{0, 0}, 0.0f, WHITE);
@@ -650,11 +699,12 @@ static void enemigos_dibujar_uno(Enemigo *e, int ind, int pan)
 
 void enemigos_dibujar(int pan)
 {
+    (void)pan;
     for (int i = 0; i < numEnemigos; i++)
     {
         if (lista_enemigos[i].estado)
         {
-            enemigos_dibujar_uno(&lista_enemigos[i], i, pan);
+            enemigos_dibujar_uno(&lista_enemigos[i], i);
         }
     }
 }
@@ -945,7 +995,7 @@ void juego_dibujar()
         DrawCircle(cx, cy, 6, RED);
     }
 
-    if (fondo_inicial == 3)
+    if (fondo_inicial == 8)
     {
         jefe_dibujar();
     }
@@ -1000,10 +1050,26 @@ void partida_reiniciar()
     recargaMurcielago = 0.0F;
     fortalecimientoDuracion = 0.0F;
 
-    enemigo_reiniciar(&ene0[0], 800, 652, 20);
-    enemigo_reiniciar(&ene0[1], 300, 652, 15);
-    enemigo_reiniciar(&ene1[0], 900, 652, 10);
-    enemigo_reiniciar(&ene2[0], 1000, 652, 30);
+    enemigo_reiniciar(&ene0[0], 320, 812, 15);
+    enemigo_reiniciar(&ene0[1], 820, 812, 30);
+    enemigo_reiniciar(&ene1[0], 750, 812, 15);
+    enemigo_reiniciar(&ene1[1], 1200, 812, 15);
+    enemigo_reiniciar(&ene2[0], 800, 812, 15);
+    enemigo_reiniciar(&ene2[1], 1350, 812, 25);
+    enemigo_reiniciar(&ene3[0], 600, 812, 15);
+    enemigo_reiniciar(&ene3[1], 1100, 812, 15);
+    enemigo_reiniciar(&ene3[2], 1550, 812, 25);
+    enemigo_reiniciar(&ene4[0], 600, 812, 30);
+    enemigo_reiniciar(&ene4[1], 1350, 812, 25);
+    enemigo_reiniciar(&ene5[0], 880, 812, 15);
+    enemigo_reiniciar(&ene5[1], 1120, 812, 30);
+    enemigo_reiniciar(&ene5[2], 1830, 812, 25);
+    enemigo_reiniciar(&ene6[0], 650, 812, 35);
+    enemigo_reiniciar(&ene6[1], 1050, 812, 15);
+    enemigo_reiniciar(&ene6[2], 1520, 812, 25);
+    enemigo_reiniciar(&ene7[0], 550, 812, 15);
+    enemigo_reiniciar(&ene7[1], 1000, 812, 35);
+    enemigo_reiniciar(&ene7[2], 1420, 812, 25);
 
     fondo_inicial = 0;
     cargar(0);

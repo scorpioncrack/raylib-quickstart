@@ -4,7 +4,7 @@
 #include <cmath>
 #include <stdio.h>
 
-#define NUM_FONDOS 4
+#define NUM_FONDOS 9
 #define ANCHO_PANTALLA 1920
 #define LARGO_pantalla 1080
 
@@ -30,6 +30,7 @@ int fila_anim = 0;
 
 void act_jug(Player *entidad);
 void pantallas();
+void liberar_entidad(Player *entidad);
 void movimiento(Player *entidad);
 void objetos(Player *entidad);
 void plataforma(Player *entidad, Objeto *plataforma);
@@ -253,8 +254,55 @@ void act_jug(Player *entidad)
     patrulla();
 }
 
+static bool entidad_colisiona_entorno(Player *entidad)
+{
+    for (int i = 0; i < numObjetos; i++)
+    {
+        if (escenario[i].blocking && CheckCollisionRecs(entidad->rec, escenario[i].rect))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void liberar_entidad(Player *entidad)
+{
+    if (!entidad_colisiona_entorno(entidad))
+    {
+        return;
+    }
+
+    float ox = entidad->pos.x;
+    float oy = entidad->pos.y;
+    const float dirs[4][2] = {{0, -1}, {-1, 0}, {1, 0}, {0, 1}};
+
+    for (int d = 0; d < 4; d++)
+    {
+        for (int pas = 1; pas <= 150; pas++)
+        {
+            entidad->pos.x = ox + dirs[d][0] * pas;
+            entidad->pos.y = oy + dirs[d][1] * pas;
+            entidad->rec.x = entidad->pos.x;
+            entidad->rec.y = entidad->pos.y;
+            if (!entidad_colisiona_entorno(entidad))
+            {
+                entidad->velY = 0;
+                return;
+            }
+        }
+    }
+
+    entidad->pos.x = ox;
+    entidad->pos.y = oy;
+    entidad->rec.x = ox;
+    entidad->rec.y = oy;
+}
+
 void movimiento(Player *entidad)
 {
+    liberar_entidad(entidad);
+
     entidad->pos.x += entidad->velX;
     entidad->rec.x = entidad->pos.x;
     entidad->eje = 1;

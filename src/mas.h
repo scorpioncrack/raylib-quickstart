@@ -203,19 +203,44 @@ typedef struct Recompensa
 } _recompensa;
 
 Recompensa rec0[] = {
-    {{1040, 226, 28, 28}, 10, 0},
-    {{1100, 226, 28, 28}, 10, 0},
-    {{1160, 226, 28, 28}, 10, 0}};
+    {{1040, 386, 28, 28}, 10, 0},
+    {{1100, 386, 28, 28}, 10, 0},
+    {{1160, 386, 28, 28}, 10, 0}};
 
 Recompensa rec1[] = {
-    {{1190, 226, 28, 28}, 10, 0},
-    {{1250, 226, 28, 28}, 10, 0},
-    {{1310, 226, 28, 28}, 10, 0}};
+    {{1190, 386, 28, 28}, 10, 0},
+    {{1250, 386, 28, 28}, 10, 0},
+    {{1310, 386, 28, 28}, 10, 0}};
 
 Recompensa rec2[] = {
-    {{1540, 166, 28, 28}, 10, 0},
-    {{1600, 166, 28, 28}, 10, 0},
-    {{1660, 166, 28, 28}, 10, 0}};
+    {{1540, 326, 28, 28}, 10, 0},
+    {{1600, 326, 28, 28}, 10, 0},
+    {{1660, 326, 28, 28}, 10, 0}};
+
+Recompensa rec3[] = {
+    {{790, 366, 28, 28}, 15, 0},
+    {{850, 366, 28, 28}, 15, 0},
+    {{910, 366, 28, 28}, 15, 0}};
+
+Recompensa rec4[] = {
+    {{980, 316, 28, 28}, 15, 0},
+    {{1040, 316, 28, 28}, 15, 0},
+    {{1100, 316, 28, 28}, 15, 0}};
+
+Recompensa rec5[] = {
+    {{970, 346, 28, 28}, 20, 0},
+    {{1030, 346, 28, 28}, 20, 0},
+    {{1090, 346, 28, 28}, 20, 0}};
+
+Recompensa rec6[] = {
+    {{920, 306, 28, 28}, 20, 0},
+    {{980, 306, 28, 28}, 20, 0},
+    {{1040, 306, 28, 28}, 20, 0}};
+
+Recompensa rec7[] = {
+    {{910, 356, 28, 28}, 25, 0},
+    {{970, 356, 28, 28}, 25, 0},
+    {{1030, 356, 28, 28}, 25, 0}};
 
 void recompensas_pantalla(Player *j, Recompensa *lista, int cantidad)
 {
@@ -254,6 +279,26 @@ void recompensas_correr(Player *j, int pantalla)
     {
         recompensas_pantalla(j, rec2, sizeof(rec2) / sizeof(rec2[0]));
     }
+    if (pantalla == 3)
+    {
+        recompensas_pantalla(j, rec3, sizeof(rec3) / sizeof(rec3[0]));
+    }
+    if (pantalla == 4)
+    {
+        recompensas_pantalla(j, rec4, sizeof(rec4) / sizeof(rec4[0]));
+    }
+    if (pantalla == 5)
+    {
+        recompensas_pantalla(j, rec5, sizeof(rec5) / sizeof(rec5[0]));
+    }
+    if (pantalla == 6)
+    {
+        recompensas_pantalla(j, rec6, sizeof(rec6) / sizeof(rec6[0]));
+    }
+    if (pantalla == 7)
+    {
+        recompensas_pantalla(j, rec7, sizeof(rec7) / sizeof(rec7[0]));
+    }
 }
 
 void recompensas_reiniciar()
@@ -269,5 +314,25 @@ void recompensas_reiniciar()
     for (int i = 0; i < (int)(sizeof(rec2) / sizeof(rec2[0])); i++)
     {
         rec2[i].recogida = 0;
+    }
+    for (int i = 0; i < (int)(sizeof(rec3) / sizeof(rec3[0])); i++)
+    {
+        rec3[i].recogida = 0;
+    }
+    for (int i = 0; i < (int)(sizeof(rec4) / sizeof(rec4[0])); i++)
+    {
+        rec4[i].recogida = 0;
+    }
+    for (int i = 0; i < (int)(sizeof(rec5) / sizeof(rec5[0])); i++)
+    {
+        rec5[i].recogida = 0;
+    }
+    for (int i = 0; i < (int)(sizeof(rec6) / sizeof(rec6[0])); i++)
+    {
+        rec6[i].recogida = 0;
+    }
+    for (int i = 0; i < (int)(sizeof(rec7) / sizeof(rec7[0])); i++)
+    {
+        rec7[i].recogida = 0;
     }
 }

@@ -3,7 +3,7 @@
 #include "sonido.h"
 #include "resource_dir.h"
 #define X 510
-#define Y 400
+#define Y 560
 #define SPEED 5
 #define SALTO 10
 #define GRAVEDAD 0.4F
@@ -30,7 +30,7 @@
 #define JEFE_VIDA_MAX 120
 #define JEFE_ANCHO 110.0F
 #define JEFE_ALTO 130.0F
-#define JEFE_PISO_Y 716.0F
+#define JEFE_PISO_Y 876.0F
 
 enum
 {
@@ -38,6 +38,14 @@ enum
     JEFE_GOLPE_PISO = 1,
     JEFE_RAYOS_CIELO = 2,
     JEFE_DESCANSO = 3
+};
+
+enum
+{
+    ENE_ESQUELETO = 0,
+    ENE_MURCIELAGO = 1,
+    ENE_CAZADOR = 2,
+    NUM_TIPOS_ENE = 3
 };
 
 #define TIEMPO_SALTO 2.2F
@@ -135,6 +143,7 @@ typedef struct Enemigo
 
     int dispara;
     float recarga;
+    int tipo;
 } _enemigo;
 
 Player jugador1 = {
@@ -160,55 +169,138 @@ Armas espada = {1, {X, Y, 90.0F, 48.0F}, RED, 5, 0.4F};
 Armas lanza = {4, {X, Y, 32.0F, 16.0F}, BLUE, 8, 1.0F};
 Armas bala = {5, {X, Y, 24.0F, 12.0F}, MAROON, 1, 0.0F};
 
+// --- ZONA 1 (0): Entrada (Murcielago Oscuro + Guardian Esqueleto) ---
 Objeto esc0[] = {
-    {{0, 700, 2160, 200}, 1, BLACK},
-    {{0, 400, 200, 200}, 1, BLUE},
-    {{1040, 640, 160, 60}, 1, RED},
-    {{1200, 580, 160, 120}, 1, RED},
-    {{1360, 520, 160, 180}, 1, RED},
-    {{1540, 460, 200, 30}, 1, RED},
-    {{1760, 520, 110, 30}, 1, RED},
-    {{1850, 580, 50, 30}, 1, RED},
-    {{1000, 260, 220, 30}, 1, RED}};
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{0, 560, 200, 200}, 1, BLUE},
+    {{1040, 800, 160, 60}, 1, RED},
+    {{1200, 740, 160, 120}, 1, RED},
+    {{1360, 680, 160, 180}, 1, RED},
+    {{1540, 620, 200, 30}, 1, RED},
+    {{1760, 680, 110, 30}, 1, RED},
+    {{1850, 740, 50, 30}, 1, RED},
+    {{1000, 420, 220, 30}, 1, RED}};
 
 Enemigo ene0[] = {
-    {{{800, 652}, {800, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 20}, 1, WHITE, 150.0F, 0.0F, 1.5F, contacto},
-    {{{300, 652}, {300, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, GREEN, 200.0F, 0.0F, 2.0F, contacto}};
+    {{{320, 812}, {320, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, GREEN, 200.0F, 0.0F, 2.2F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{820, 812}, {820, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, WHITE, 150.0F, 0.0F, 1.6F, contacto, 0, 0.0F, ENE_ESQUELETO}};
 
+// --- ZONA 2 (1): Ruinas escalonadas (Murcielagos Oscuros) ---
 Objeto esc1[] = {
-    {{0, 700, 2160, 200}, 1, BLACK},
-    {{200, 640, 150, 60}, 1, BLUE},
-    {{350, 580, 150, 120}, 1, BLUE},
-    {{500, 520, 150, 180}, 1, BLUE},
-    {{680, 460, 120, 30}, 1, BLUE},
-    {{830, 520, 110, 30}, 1, BLUE},
-    {{970, 580, 110, 30}, 1, BLUE},
-    {{1150, 260, 220, 30}, 1, BLUE}};
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{200, 800, 150, 60}, 1, BLUE},
+    {{350, 740, 150, 120}, 1, BLUE},
+    {{500, 680, 150, 180}, 1, BLUE},
+    {{680, 620, 120, 30}, 1, BLUE},
+    {{830, 680, 110, 30}, 1, BLUE},
+    {{970, 740, 110, 30}, 1, BLUE},
+    {{1150, 420, 220, 30}, 1, BLUE}};
 
 Enemigo ene1[] = {
-    {{{900, 652}, {900, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 10}, 1, WHITE, 150.0F, 0.0F, 2.0F, contacto}};
+    {{{750, 812}, {750, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, WHITE, 150.0F, 0.0F, 2.1F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{1200, 812}, {1200, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, GREEN, 180.0F, 0.0F, 2.3F, contacto, 0, 0.0F, ENE_MURCIELAGO}};
 
+// --- ZONA 3 (2): Puente alto (Murcielago Oscuro + Cazador Oscuro) ---
 Objeto esc2[] = {
-    {{0, 700, 2160, 200}, 1, BLACK},
-    {{250, 640, 150, 60}, 1, BLUE},
-    {{400, 580, 150, 120}, 1, BLUE},
-    {{550, 520, 150, 180}, 1, BLUE},
-    {{750, 460, 160, 30}, 1, BLUE},
-    {{960, 400, 160, 30}, 1, BLUE},
-    {{1150, 460, 120, 30}, 1, BLUE},
-    {{1300, 520, 120, 30}, 1, BLUE},
-    {{1450, 580, 120, 30}, 1, BLUE},
-    {{1500, 200, 220, 30}, 1, BLUE}};
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{250, 800, 150, 60}, 1, BLUE},
+    {{400, 740, 150, 120}, 1, BLUE},
+    {{550, 680, 150, 180}, 1, BLUE},
+    {{750, 620, 160, 30}, 1, BLUE},
+    {{960, 560, 160, 30}, 1, BLUE},
+    {{1150, 620, 120, 30}, 1, BLUE},
+    {{1300, 680, 120, 30}, 1, BLUE},
+    {{1450, 740, 120, 30}, 1, BLUE},
+    {{1500, 360, 220, 30}, 1, BLUE}};
 
 Enemigo ene2[] = {
-    {{{1000, 652}, {1000, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F}};
+    {{{800, 812}, {800, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, WHITE, 160.0F, 0.0F, 2.2F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{1350, 812}, {1350, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 25}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F, ENE_CAZADOR}};
 
+// --- ZONA 4 (3): Caverna de columnas (Murcielagos Oscuros + Cazador Oscuro) ---
 Objeto esc3[] = {
-    {{0, 700, 2160, 200}, 1, BLACK},
-};
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{300, 770, 140, 90}, 1, RED},
+    {{520, 690, 160, 30}, 1, RED},
+    {{780, 610, 160, 30}, 1, RED},
+    {{1040, 690, 160, 30}, 1, RED},
+    {{1300, 770, 140, 90}, 1, RED},
+    {{750, 400, 220, 30}, 1, RED}};
 
 Enemigo ene3[] = {
-    {{{1000, 652}, {1000, 652, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F}};
+    {{{600, 812}, {600, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, WHITE, 180.0F, 0.0F, 2.3F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{1100, 812}, {1100, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, GREEN, 180.0F, 0.0F, 2.4F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{1550, 812}, {1550, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 25}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F, ENE_CAZADOR}};
+
+// --- ZONA 5 (4): Pasarela suspendida (Guardian Esqueleto + Cazador Oscuro) ---
+Objeto esc4[] = {
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{220, 780, 130, 80}, 1, BLUE},
+    {{420, 700, 180, 30}, 1, BLUE},
+    {{680, 620, 180, 30}, 1, BLUE},
+    {{940, 540, 220, 30}, 1, BLUE},
+    {{1240, 620, 180, 30}, 1, BLUE},
+    {{1500, 700, 180, 30}, 1, BLUE},
+    {{940, 350, 220, 30}, 1, BLUE}};
+
+Enemigo ene4[] = {
+    {{{600, 812}, {600, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, WHITE, 200.0F, 0.0F, 1.7F, contacto, 0, 0.0F, ENE_ESQUELETO},
+    {{{1350, 812}, {1350, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 25}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F, ENE_CAZADOR}};
+
+// --- ZONA 6 (5): Valle de los pilares (Murcielago + Guardian Esqueleto + Cazador) ---
+Objeto esc5[] = {
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{280, 790, 150, 70}, 1, RED},
+    {{480, 720, 150, 140}, 1, RED},
+    {{680, 650, 150, 210}, 1, RED},
+    {{920, 590, 240, 30}, 1, RED},
+    {{1240, 650, 150, 210}, 1, RED},
+    {{1440, 720, 150, 140}, 1, RED},
+    {{1640, 790, 150, 70}, 1, RED},
+    {{930, 380, 220, 30}, 1, RED}};
+
+Enemigo ene5[] = {
+    {{{880, 812}, {880, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, GREEN, 220.0F, 0.0F, 2.4F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{1120, 812}, {1120, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 30}, 1, WHITE, 220.0F, 0.0F, 1.8F, contacto, 0, 0.0F, ENE_ESQUELETO},
+    {{{1830, 812}, {1830, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 25}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F, ENE_CAZADOR}};
+
+// --- ZONA 7 (6): Galeria subterranea (Guardian Esqueleto + Murcielago + Cazador) ---
+Objeto esc6[] = {
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{260, 720, 200, 30}, 1, BLUE},
+    {{560, 620, 220, 30}, 1, BLUE},
+    {{880, 520, 220, 30}, 1, BLUE},
+    {{1200, 620, 220, 30}, 1, BLUE},
+    {{1500, 720, 200, 30}, 1, BLUE},
+    {{880, 340, 220, 30}, 1, BLUE}};
+
+Enemigo ene6[] = {
+    {{{650, 812}, {650, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 35}, 1, WHITE, 200.0F, 0.0F, 1.8F, contacto, 0, 0.0F, ENE_ESQUELETO},
+    {{{1050, 812}, {1050, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, GREEN, 220.0F, 0.0F, 2.5F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{1520, 812}, {1520, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 25}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F, ENE_CAZADOR}};
+
+// --- ZONA 8 (7): Antesala del Abismo (Murcielago + Guardian Esqueleto + Cazador) ---
+Objeto esc7[] = {
+    {{0, 860, 2160, 240}, 1, BLACK},
+    {{240, 780, 160, 80}, 1, RED},
+    {{460, 690, 180, 30}, 1, RED},
+    {{720, 600, 200, 30}, 1, RED},
+    {{1020, 600, 200, 30}, 1, RED},
+    {{1300, 690, 180, 30}, 1, RED},
+    {{1540, 780, 160, 80}, 1, RED},
+    {{860, 390, 240, 30}, 1, RED}};
+
+Enemigo ene7[] = {
+    {{{550, 812}, {550, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 15}, 1, GREEN, 220.0F, 0.0F, 2.5F, contacto, 0, 0.0F, ENE_MURCIELAGO},
+    {{{1000, 812}, {1000, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 35}, 1, WHITE, 220.0F, 0.0F, 1.8F, contacto, 0, 0.0F, ENE_ESQUELETO},
+    {{{1420, 812}, {1420, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 25}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F, ENE_CAZADOR}};
+
+// --- ZONA 9 (8): Arena del Jefe Final ---
+Objeto esc8[] = {
+    {{0, 860, 2160, 240}, 1, BLACK}};
+
+Enemigo ene8[] = {
+    {{{1000, 812}, {1000, 812, 48.0F, 48.0F}, 0, 0, 0, 0, 0, {}, 1, 25}, 1, PURPLE, 0.0F, 0.0F, 0.0F, contacto, 1, 1.0F, ENE_CAZADOR}};
 
 Objeto *escenario = esc0;
 int numObjetos = sizeof(esc0) / sizeof(esc0[0]);
